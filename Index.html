@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لهجتي شات (Pi)</title>
+<script>
+const sdkScript = document.createElement('script');
+sdkScript.src = 'https://minepi.com' + '/pi-sdk.js';
+document.head.appendChild(sdkScript);
+</script>
+<style>
+*{box-sizing:border-box;font-family:Tahoma,Arial,sans-serif}
+body{margin:0;background:#f0f2f5;display:flex;flex-direction:column;height:100vh}
+.header{background:#593B8B;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.status{background:#e8f5e9;color:#2e7d32;text-align:center;padding:6px;font-size:13px;font-weight:bold;border-bottom:1px solid #c8e6c9}
+.tabs{display:flex;background:#fff;border-bottom:1px solid #ddd}
+.tab{flex:1;text-align:center;padding:12px 5px;font-size:14px;font-weight:bold;color:#555;cursor:pointer;border-bottom:3px solid transparent}
+.tab.active{color:#593B8B;border-bottom-color:#593B8B}
+.lang-bar{background:#fff;padding:10px 8px;display:flex;justify-content:space-between;gap:6px;align-items:center;border-bottom:1px solid #ddd}
+.lang-group{flex:1;display:flex;flex-direction:column;gap:3px}
+.lang-label{font-size:11px;color:#666;font-weight:bold;padding-right:4px}
+select{width:100%;padding:7px 6px;border-radius:8px;border:1px solid #ccc;font-size:13px;background:#fff;font-weight:bold;color:#333}
+.swap-btn{background:#f59e0b;color:#fff;border:none;border-radius:50%;width:34px;height:34px;flex-shrink:0;cursor:pointer;font-weight:bold;margin-top:14px}
+.content-section{flex:1;overflow-y:auto;display:none;flex-direction:column}
+.content-section.active{display:flex}
+.chat-box{flex:1;padding:15px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:85%;padding:10px 14px;border-radius:14px;font-size:15px;line-height:1.5;word-wrap:break-word}
+.msg.user{background:#593B8B;color:#fff;align-self:flex-start;border-bottom-right-radius:2px}
+.msg.bot{background:#fff;color:#222;align-self:flex-end;border:1px solid #ddd;border-bottom-left-radius:2px}
+.msg-footer{display:flex;justify-content:space-between;align-items:center;margin-top:6px;border-top:1px solid #eee;padding-top:5px;gap:8px}
+.trans-note{font-size:11px;color:#666}
+.copy-btn{background:#f0f2f5;color:#593B8B;border:1px solid #d0d5dd;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:bold;cursor:pointer}
+.input-area{background:#fff;padding:8px 10px;display:flex;gap:6px;border-top:1px solid #ddd;align-items:center}
+input{flex:1;padding:10px 14px;border:1px solid #ccc;border-radius:22px;font-size:15px;outline:none}
+.send-btn{background:#593B8B;color:#fff;border:none;padding:0 16px;height:40px;border-radius:22px;font-size:14px;font-weight:bold;cursor:pointer}
+.icon-btn{background:#f59e0b;color:#fff;border:none;width:38px;height:38px;border-radius:50%;font-size:16px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.paste-btn{background:#2e7d32}
+.card{background:#fff;margin:12px;padding:15px;border-radius:10px;border:1px solid #ddd}
+</style>
+</head>
+<body>
+<div class="header"><strong>🛡️ لهجتي شات (Pi)</strong><span style="font-size:12px">مترجم الدردشة الفوري</span></div>
+<div id="statusBar" class="status">🟢 متصل بنجاح (25 لغة نشطة)</div>
+<div class="tabs">
+<div class="tab active" onclick="switchTab('chat',this)">🌍 الدردشة والترجمة</div>
+<div class="tab" onclick="switchTab('news',this)">🚀 أخبار Pi</div>
+<div class="tab" onclick="switchTab('market',this)">🛒 السوق والخدمات</div>
+</div>
+<div id="chat" class="content-section active">
+<div class="lang-bar">
+<div class="lang-group"><span class="lang-label">من لغة:</span><select id="fromLang"></select></div>
+<button class="swap-btn" onclick="swapLangs()">⇄</button>
+<div class="lang-group"><span class="lang-label">إلى لغة:</span><select id="toLang"></select></div>
+</div>
+<div class="chat-box" id="chatBox">
+<div class="msg bot">أهلاً بك! اختر اللغات من الأعلى واكتب أو الصق رسالتك للترجمة الفورية.</div>
+</div>
+<div class="input-area">
+<button class="icon-btn paste-btn" onclick="pasteText()">📋</button>
+<button class="icon-btn" onclick="startVoice()">🎤</button>
+<input type="text" id="msgInput" placeholder="اكتب أو الصق النص هنا..." onkeypress="if(event.key==='Enter')sendMessage()">
+<button class="send-btn" onclick="sendMessage()">ترجم</button>
+</div>
+</div>
+<div id="news" class="content-section"><div class="card"><h3>🚀 لهجتي AI</h3><p>تواصل وترجم بين مجتمعات Pi Network حول العالم بسهولة.</p></div></div>
+<div id="market" class="content-section"><div class="card"><h3>🛒 خدمات الترجمة</h3><p>قريباً: الدفع بعملة Pi مقابل العضوية المميزة مدى الحياة.</p></div></div>
+<script>
+const langs=[
+{c:"ar",n:"🇱🇾 ليبي / عربي"},{c:"en",n:"🇺🇸 English"},{c:"hi",n:"🇮🇳 हिन्दी (هندي)"},
+{c:"ur",n:"🇵🇰 اردو (باكستاني)"},{c:"vi",n:"🇻🇳 Tiếng Việt (فيتنامي)"},{c:"zh-CN",n:"🇨🇳 中文 (صيني مبسط)"},
+{c:"zh-TW",n:"🇹🇼 繁體中文 (صيني تقليدي)"},{c:"ko",n:"🇰🇷 한국어 (كوري)"},{c:"id",n:"🇮🇩 Indonesia (إندونيسي)"},
+{c:"tl",n:"🇵🇭 Tagalog (فلبيني)"},{c:"ms",n:"🇲🇾 Melayu (ماليزي)"},{c:"bn",n:"🇧🇩 বাংলা (بنغالي)"},
+{c:"tr",n:"🇹🇷 Türkçe (تركي)"},{c:"fa",n:"🇮🇷 فارسی (فارسي)"},{c:"es",n:"🇪🇸 Español (إسباني)"},
+{c:"fr",n:"🇫🇷 Français (فرنسي)"},{c:"de",n:"🇩🇪 Deutsch (ألماني)"},{c:"ru",n:"🇷🇺 Русский (روسي)"},
+{c:"pt",n:"🇧🇷 Português (برتغالي)"},{c:"it",n:"🇮🇹 Italiano (إيطالي)"},{c:"ja",n:"🇯🇵 日本語 (ياباني)"},
+{c:"ha",n:"🇳🇬 Hausa (هوسا)"},{c:"yo",n:"🇳🇬 Yorùbá (يوروبا)"},{c:"sw",n:"🇰🇪 Kiswahili (سواحيلي)"},{c:"nl",n:"🇳🇱 Nederlands (هولندي)"}
+];
+window.onload=function(){
+const f=document.getElementById("fromLang"),t=document.getElementById("toLang");
+langs.forEach(l=>{f.add(new Option(l.n,l.c));t.add(new Option(l.n,l.c))});
+f.value="ar";t.value="en";
+try{if(typeof Pi!=='undefined'){Pi.init({version:"2.0",sandbox:true})}}catch(e){}
+};
+function switchTab(id,el){
+document.querySelectorAll('.content-section').forEach(s=>s.classList.remove('active'));
+document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+document.getElementById(id).classList.add('active');el.classList.add('active');
+}
+function swapLangs(){
+const f=document.getElementById("fromLang"),t=document.getElementById("toLang"),tmp=f.value;
+f.value=t.value;t.value=tmp;
+}
+async function pasteText(){
+try{const txt=await navigator.clipboard.readText();if(txt)document.getElementById("msgInput").value=txt;}
+catch(e){alert("اضغط مطولاً في خانة الكتابة واختر لصق.");}
+}
+function copyTrans(btn){
+navigator.clipboard.writeText(btn.getAttribute("data-t")).then(()=>{
+btn.innerText="✓ نُسخ";setTimeout(()=>btn.innerText="📋 نسخ",1500);
+});
+}
+const lyMap={"شن الجو":"كيف الحال","شن داير":"كيف حالك","باهي":"جيد","نبي":"أريد","مانبيش":"لا أريد","قداش":"كم السعر","هلبا":"كثيراً","شوية":"قليلاً","توا":"الآن","غدوة":"غداً","وين":"أين","علاش":"لماذا","شنو":"ماذا","امتى":"متى","هكي":"هكذا","مش":"ليس"};
+function normLy(txt){
+let p=txt;for(const[k,v]of Object.entries(lyMap))p=p.replace(new RegExp(k,'g'),v);return p;
+}
+async function sendMessage(){
+const inp=document.getElementById("msgInput"),txt=inp.value.trim();if(!txt)return;
+const box=document.getElementById("chatBox"),s=document.getElementById("fromLang").value,d=document.getElementById("toLang").value;
+if(s===d){alert("اختر لغتين مختلفتين.");return;}
+const uDiv=document.createElement("div");uDiv.className="msg user";uDiv.textContent=txt;box.appendChild(uDiv);
+inp.value="";box.scrollTop=box.scrollHeight;
+const bDiv=document.createElement("div");bDiv.className="msg bot";bDiv.innerHTML="⏳ جاري الترجمة...";box.appendChild(bDiv);box.scrollTop=box.scrollHeight;
+const q=(s==="ar")?normLy(txt):txt;
+try{
+const apiBase = 'https://translated.net' + '/get?q=';
+const res=await fetch(apiBase+encodeURIComponent(q)+"&langpair="+s+"|"+d);
+const data=await res.json();
+if(data&&data.responseData&&data.responseData.translatedText){
+const tr=data.responseData.translatedText;
+const fn=document.getElementById("fromLang").selectedOptions[0].text;
+const tn=document.getElementById("toLang").selectedOptions[0].text;
+const dir=["ar","fa","ur"].includes(d)?"rtl":"ltr";
+bDiv.innerHTML=`<div dir="${dir}" style="font-weight:bold;font-size:16px" class="tc"></div><div class="msg-footer"><span class="trans-note">${fn} ← ${tn}</span><button class="copy-btn" onclick="copyTrans(this)">📋 نسخ</button></div>`;
+bDiv.querySelector(".tc").textContent=tr;
+bDiv.querySelector(".copy-btn").setAttribute("data-t",tr);
+}else{bDiv.innerHTML="⚠️ تعذر الحصول على ترجمة.";}
+}catch(e){bDiv.innerHTML="⚠️ خطأ في الاتصال بالإنترنت.";}
+box.scrollTop=box.scrollHeight;
+}
+function startVoice(){
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){alert("استخدم الميكروفون في لوحة مفاتيح هاتفك.");return;}
+const r=new SR();r.lang=(document.getElementById("fromLang").value==="ar")?"ar-LY":document.getElementById("fromLang").value;
+r.onresult=e=>document.getElementById("msgInput").value=e.results[0][0].transcript;r.start();
+}
+</script>
+</body>
+</html>
