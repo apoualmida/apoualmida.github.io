@@ -127,6 +127,7 @@ document.addEventListener("DOMContentLoaded",function(){
     if(!SR){alert("استخدم الميكروفون الموجود في لوحة مفاتيح هاتفك للكتابة بالصوت.");inp.focus();return;}
     try{var rec=new SR();rec.lang=(f.value==="ar")?"ar-LY":f.value;sb.textContent="🎙️ تحدث الآن...";sb.style.background="#fff3cd";sb.style.color="#856404";rec.onresult=function(e){inp.value=e.results[0][0].transcript;};rec.onend=function(){sb.textContent="🟢 القاموس الليبي الذكي + النطق الصوتي نشط";sb.style.background="#e8f5e9";sb.style.color="#2e7d32";};rec.onerror=function(){alert("استخدم ميكروفون لوحة مفاتيح الهاتف.");};rec.start();}catch(e){alert("استخدم ميكروفون لوحة مفاتيح الهاتف.");}
 });
+});
 </script>
 </body>
 </html>
