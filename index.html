@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="htmlTag">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لهجتي (Lahjati)</title>
+  <style>
+    body{font-family:Tahoma,Arial,sans-serif;background:#14142b;color:#fff;margin:0;padding:14px}
+    .box{max-width:520px;margin:auto;background:#1e1e38;padding:18px;border-radius:16px;box-shadow:0 4px 15px rgba(0,0,0,.4)}
+    .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;background:#14142b;padding:6px 10px;border-radius:10px;border:1px solid #3f3f6e}
+    .top span{font-size:12px;color:#f4c430}
+    .uisel{width:auto!important;padding:5px 8px!important;font-size:12px!important;border-radius:8px!important;background:#2c2c4e!important}
+    h1{color:#f4c430;text-align:center;font-size:22px;margin:4px 0 6px}
+    .sub{text-align:center;color:#b8b8d0;font-size:12px;margin-bottom:12px}
+    .badge{background:#2c2c4e;color:#f4c430;text-align:center;padding:7px;border-radius:20px;font-size:12px;margin-bottom:14px;border:1px solid #3f3f6e}
+    .tabs{display:flex;gap:8px;margin-bottom:16px}
+    .tab{flex:1;background:#2c2c4e;color:#ccc;border:1px solid #3f3f6e;padding:10px;border-radius:10px;font-weight:bold;cursor:pointer;font-size:14px}
+    .tab.active{background:#f4c430;color:#14142b;border-color:#f4c430}
+    .row{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+    .col{flex:1}
+    label{display:block;font-size:12px;color:#ccc;margin-bottom:4px}
+    select,textarea,input[type="text"]{width:100%;background:#14142b;color:#fff;border:1px solid #3f3f6e;border-radius:10px;padding:10px;font-size:14px;box-sizing:border-box}
+    .swap{background:#2c2c4e;color:#f4c430;border:1px solid #3f3f6e;border-radius:10px;padding:10px 12px;font-size:18px;cursor:pointer;margin-top:18px}
+    .btn{width:100%;background:#f4c430;color:#14142b;border:none;border-radius:10px;padding:12px;font-size:16px;font-weight:bold;cursor:pointer;margin-top:10px}
+    .btn:disabled{background:#777;color:#ccc}
+    .ocr{background:#14142b;border:1px dashed #3f3f6e;border-radius:10px;padding:12px;margin-top:12px;text-align:center}
+    .ocrl{display:inline-block;background:#2c2c4e;color:#f4c430;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:13px;border:1px solid #3f3f6e}
+    .res{background:#14142b;border:1px solid #3f3f6e;border-right:4px solid #f4c430;border-radius:10px;padding:12px;min-height:45px;margin-top:10px;font-size:15px;line-height:1.6;white-space:pre-wrap}
+    .acts{display:flex;gap:8px;margin-top:10px}
+    .sbtn{flex:1;background:#2c2c4e;color:#fff;border:1px solid #3f3f6e;border-radius:8px;padding:9px;font-size:13px;cursor:pointer}
+    .cbox{height:300px;overflow-y:auto;background:#14142b;border:1px solid #3f3f6e;border-radius:10px;padding:10px;margin-bottom:10px}
+    .msg{background:#1e1e38;border:1px solid #2c2c4e;border-radius:10px;padding:9px;margin-bottom:8px}
+    .mhead{display:flex;justify-content:space-between;font-size:11px;color:#f4c430;margin-bottom:4px}
+    .morig{font-size:14px;color:#fff;margin-bottom:4px}
+    .mtr{font-size:13px;color:#8be9fd;border-top:1px solid #2c2c4e;padding-top:4px}
+    .trlnk{background:none;border:none;color:#f4c430;font-size:12px;cursor:pointer;padding:0;margin-top:4px}
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="top">
+      <span id="uiLbl">🌐 لغة التطبيق:</span>
+      <select id="uiSel" class="uisel" onchange="setUI(this.value)">
+        <option value="ar">العربية</option><option value="en">English</option><option value="zh">中文</option>
+        <option value="hi">हिन्दी</option><option value="vi">Tiếng Việt</option><option value="ko">한국어</option>
+        <option value="id">Indonesia</option><option value="es">Español</option><option value="fr">Français</option>
+        <option value="tr">Türkçe</option><option value="ru">Русский</option>
+      </select>
+    </div>
+    <h1>🌍 لهجتي (Lahjati)</h1>
+    <div class="sub" id="uiSub">تواصل وترجم بلغتك ولهجتك مع رواد Pi حول العالم</div>
+    <div class="badge" id="piSt">جاري التحقق من متصفح Pi...</div>
+    <div class="tabs">
+      <button class="tab active" id="tTrans" onclick="goTab('trans')">🔄 المترجم والصور</button>
+      <button class="tab" id="tChat" onclick="goTab('chat')">💬 دردشة الرواد الحية</button>
+    </div>
+    <div id="secTrans">
+      <div class="row">
+        <div class="col"><label id="lFrom">من لغة / لهجة:</label><select id="srcLang"></select></div>
+        <button class="swap" onclick="swapL()">⇄</button>
+        <div class="col"><label id="lTo">إلى لغة:</label><select id="tgtLang"></select></div>
+      </div>
+      <label id="lInp">اكتب رسالتك أو اللهجة المراد ترجمتها:</label>
+      <textarea id="inTxt" rows="3" placeholder="اكتب هنا..."></textarea>
+      <div class="ocr">
+        <label class="ocrl" for="imgIn" id="lOcr">📷 ترجمة لقطة شاشة (Screenshot)</label>
+        <input type="file" id="imgIn" accept="image/*" style="display:none" onchange="runOCR(event)">
+        <div id="ocrSt" style="font-size:12px;color:#aaa;margin-top:6px">اختر صورة لاستخراج النص وترجمته</div>
+      </div>
+      <button class="btn" id="trBtn" onclick="doTrans()">ترجم الآن 🔄</button>
+      <label style="margin-top:12px" id="lRes">الترجمة:</label>
+      <div class="res" id="outTxt">ستظهر الترجمة هنا...</div>
+      <div class="acts">
+        <button class="sbtn" id="cpBtn" onclick="doCopy()">📋 نسخ للرد</button>
+        <button class="sbtn" id="shBtn" onclick="doShare()">📤 مشاركة</button>
+      </div>
+    </div>
+    <div id="secChat" class="hidden">
+      <div style="margin-bottom:8px"><label id="lCLang">لغتك المفضلة لقراءة رسائل الرواد:</label><select id="cLang"></select></div>
+      <div class="cbox" id="cBox"></div>
+      <div class="row" style="margin-bottom:0">
+        <input type="text" id="cInp" placeholder="اكتب رسالتك للرواد...">
+        <button class="btn" id="sCBtn" style="width:auto;margin-top:0;padding:10px 16px" onclick="sendMsg()">إرسال</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const DB_URL = "ضع_رابط_FIREBASE_هنا";
+    const UI = {
+      ar:{d:"rtl",u:"🌐 لغة التطبيق:",s:"تواصل وترجم بلغتك ولهجتك مع رواد Pi حول العالم",tt:"🔄 المترجم والصور",tc:"💬 دردشة الرواد الحية",f:"من لغة / لهجة:",t:"إلى لغة:",il:"اكتب رسالتك أو اللهجة المراد ترجمتها:",ip:"اكتب هنا...",ob:"📷 ترجمة لقطة شاشة (Screenshot)",os:"اختر صورة لاستخراج النص وترجمته",tb:"ترجم الآن 🔄",rl:"الترجمة:",op:"ستظهر الترجمة هنا...",cp:"📋 نسخ للرد",sh:"📤 مشاركة",cl:"لغتك المفضلة لقراءة رسائل الرواد:",ci:"اكتب رسالتك للرواد...",sb:"إرسال",tm:"🌐 ترجم إلى لغتي"},
+      en:{d:"ltr",u:"🌐 App Language:",s:"Connect and translate in your language & dialect with Pi Pioneers worldwide",tt:"🔄 Translator & OCR",tc:"💬 Live Pioneers Chat",f:"From Language:",t:"To Language:",il:"Write message or dialect:",ip:"Type here...",ob:"📷 Translate Screenshot",os:"Select image to extract text",tb:"Translate Now 🔄",rl:"Translation:",op:"Translation appears here...",cp:"📋 Copy",sh:"📤 Share",cl:"Preferred language for chat:",ci:"Write message...",sb:"Send",tm:"🌐 Translate"},
+      zh:{d:"ltr",u:"🌐 应用语言:",s:"与全球 Pi 先锋使用您的语言交流翻译",tt:"🔄 翻译与截图",tc:"💬 先锋实时聊天",f:"源语言:",t:"目标语言:",il:"输入要翻译的消息:",ip:"在此输入...",ob:"📷 翻译屏幕截图",os:"选择图片提取文字",tb:"立即翻译 🔄",rl:"翻译结果:",op:"翻译显示在这里...",cp:"📋 复制",sh:"📤 分享",cl:"阅读消息的首选语言:",ci:"发送消息...",sb:"发送",tm:"🌐 翻译"},
+      hi:{d:"ltr",u:"🌐 ऐप भाषा:",s:"दुनिया भर के Pi पायनियर्स के साथ अपनी भाषा में जुड़ें",tt:"🔄 अनुवाद और फोटो",tc:"💬 लाइव चैट",f:"भाषा से:",t:"भाषा में:",il:"संदेश लिखें:",ip:"यहाँ लिखें...",ob:"📷 स्क्रीनशॉट अनुवाद",os:"फोटो चुनें",tb:"अनुवाद करें 🔄",rl:"अनुवाद:",op:"अनुवाद यहाँ दिखेगा...",cp:"📋 कॉपी",sh:"📤 साझा करें",cl:"चैट भाषा:",ci:"संदेश लिखें...",sb:"भेजें",tm:"🌐 अनुवाद करें"},
+      vi:{d:"ltr",u:"🌐 Ngôn ngữ:",s:"Kết nối và dịch thuật với Pioneers toàn cầu",tt:"🔄 Dịch & Ảnh",tc:"💬 Trò chuyện",f:"Từ ngôn ngữ:",t:"Sang ngôn ngữ:",il:"Nhập tin nhắn:",ip:"Nhập tại đây...",ob:"📷 Dịch ảnh chụp",os:"Chọn ảnh để dịch",tb:"Dịch ngay 🔄",rl:"Bản dịch:",op:"Bản dịch hiện ở đây...",cp:"📋 Sao chép",sh:"📤 Chia sẻ",cl:"Ngôn ngữ đọc tin:",ci:"Viết tin nhắn...",sb:"Gửi",tm:"🌐 Dịch"},
+      ko:{d:"ltr",u:"🌐 앱 언어:",s:"전 세계 Pi 파이오니어들과 모국어로 소통하세요",tt:"🔄 번역 및 사진",tc:"💬 실시간 채팅",f:"원본 언어:",t:"번역 언어:",il:"메시지 입력:",ip:"여기에 입력...",ob:"📷 스크린샷 번역",os:"이미지 선택",tb:"지금 번역 🔄",rl:"번역 결과:",op:"번역 결과 표시...",cp:"📋 복사",sh:"📤 공유",cl:"선호 언어:",ci:"메시지 작성...",sb:"전송",tm:"🌐 번역"},
+      id:{d:"ltr",u:"🌐 Bahasa:",s:"Terhubung dan terjemahkan dengan Pioneer Pi dunia",tt:"🔄 Penerjemah",tc:"💬 Obrolan Langsung",f:"Dari Bahasa:",t:"Ke Bahasa:",il:"Tulis pesan:",ip:"Ketik di sini...",ob:"📷 Terjemahkan Gambar",os:"Pilih gambar",tb:"Terjemahkan 🔄",rl:"Terjemahan:",op:"Hasil terjemahan...",cp:"📋 Salin",sh:"📤 Bagikan",cl:"Bahasa obrolan:",ci:"Tulis pesan...",sb:"Kirim",tm:"🌐 Terjemahkan"},
+      es:{d:"ltr",u:"🌐 Idioma:",s:"Conecta y traduce con Pioneros de Pi en todo el mundo",tt:"🔄 Traductor",tc:"💬 Chat en Vivo",f:"Del idioma:",t:"Al idioma:",il:"Escribe tu mensaje:",ip:"Escribe aquí...",ob:"📷 Traducir Captura",os:"Selecciona imagen",tb:"Traducir 🔄",rl:"Traducción:",op:"Traducción aquí...",cp:"📋 Copiar",sh:"📤 Compartir",cl:"Idioma de chat:",ci:"Escribe mensaje...",sb:"Enviar",tm:"🌐 Traducir"},
+      fr:{d:"ltr",u:"🌐 Langue :",s:"Communiquez et traduisez avec les Pionniers Pi",tt:"🔄 Traducteur",tc:"💬 Chat en Direct",f:"De :",t:"Vers :",il:"Écrivez votre message :",ip:"Écrivez ici...",ob:"📷 Traduire Capture",os:"Choisissez une image",tb:"Traduire 🔄",rl:"Traduction :",op:"Traduction ici...",cp:"📋 Copier",sh:"📤 Partager",cl:"Langue du chat :",ci:"Écrivez un message...",sb:"Envoyer",tm:"🌐 Traduire"},
