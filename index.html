@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>لهجتي (Lahjati) - مترجم رواد Pi</title>
-    <!-- مكتبة شبكة Pi -->
+    <!-- مكتبة شبكة Pi الرسمية -->
     <script src="https://minepi.com"></script>
-    <!-- مكتبة مجانية لاستخراج النص من الصور داخل المتصفح -->
+    <!-- مكتبة قراءة النصوص من الصور -->
     <script src="https://jsdelivr.net"></script>
     <style>
         body {
@@ -25,7 +25,7 @@
             border-radius: 15px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.4);
         }
-        h1 { color: #f3ba2f; margin-bottom: 5px; }
+        h1 { color: #f3ba2f; margin-bottom: 5px; font-size: 26px; }
         .subtitle { color: #b8b2c8; font-size: 14px; margin-bottom: 15px; }
         .status-badge {
             display: inline-block;
@@ -42,7 +42,7 @@
             gap: 10px;
             margin-bottom: 15px;
         }
-        .col { flex: 1; text-align: right; }
+        .col { flex: 1; text-align: right; min-width: 0; }
         label { display: block; font-size: 13px; color: #b8b2c8; margin-bottom: 5px; }
         select, textarea, input[type="file"] {
             width: 100%;
@@ -52,7 +52,7 @@
             border-radius: 10px;
             padding: 10px;
             box-sizing: border-box;
-            font-size: 15px;
+            font-size: 14px;
         }
         textarea { height: 100px; resize: none; }
         button {
@@ -84,6 +84,7 @@
             min-height: 60px;
             font-size: 16px;
             line-height: 1.5;
+            word-wrap: break-word;
         }
         #ocrStatus { color: #f3ba2f; font-size: 13px; margin-top: 8px; text-align: center; }
     </style>
@@ -99,7 +100,7 @@
         <div class="col">
             <label>من لغة / لهجة:</label>
             <select id="sourceLang">
-                <option value="ar">العربية / اللهجات المحلية</option>
+                <option value="ar">العربية / اللهجات</option>
                 <option value="en">الإنجليزية (English)</option>
                 <option value="fr">الفرنسية (Français)</option>
                 <option value="es">الإسبانية (Español)</option>
