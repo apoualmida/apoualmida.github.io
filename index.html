@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لهجتي - Lahjati</title>
+  <style>
+    body { font-family: Tahoma, Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 16px; color: #222; }
+    .card { max-width: 500px; margin: auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    h2 { color: #5b2c6f; text-align: center; margin-top: 0; }
+    textarea, select, button { width: 100%; margin-top: 10px; padding: 12px; border-radius: 8px; border: 1px solid #ccc; font-size: 16px; box-sizing: border-box; }
+    button { background: #5b2c6f; color: #fff; border: none; font-weight: bold; cursor: pointer; }
+    button:disabled { background: #999; }
+    .result { margin-top: 15px; padding: 12px; background: #eef2f7; border-radius: 8px; min-height: 50px; white-space: pre-wrap; line-height: 1.6; }
+    .status { font-size: 12px; color: #666; text-align: center; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>لهجتي | Lahjati</h2>
+    <textarea id="inputText" rows="4" placeholder="اكتب النص أو اللهجة هنا..."></textarea>
+    
+    <select id="sourceLang">
+      <option value="ar">من: العربية / اللهجات</option>
+      <option value="en">من: الإنجليزية (English)</option>
+      <option value="fr">من: الفرنسية (Français)</option>
+      <option value="es">من: الإسبانية (Español)</option>
+    </select>
+
+    <select id="targetLang">
+      <option value="en">إلى: الإنجليزية (English)</option>
+      <option value="ar">إلى: العربية (العربية)</option>
+      <option value="fr">إلى: الفرنسية (Français)</option>
+      <option value="es">إلى: الإسبانية (Español)</option>
+    </select>
+
+    <button id="translateBtn" onclick="translateText()">ترجم الآن</button>
+    <div class="result" id="outputText">ستظهر الترجمة هنا...</div>
+    <div class="status" id="piStatus">جاري التهيئة...</div>
+  </div>
+
+  <script>
+    // تحميل وتهيئة Pi SDK ديناميكياً دون تعطيل الصفحة
+    (function loadPiSDK() {
+      const script = document.createElement("script");
+      script.src = ["https://sdk", "minepi.com", "pi-sdk.js"].join("/").replace("sdk/", "sdk.");
+      script.onload = function() {
+        try {
+          if (typeof Pi !== "undefined") {
+            Pi.init({ version: "2.0", sandbox: false });
+            document.getElementById("piStatus").innerText = "متصل ببيئة Pi Network";
+          }
+        } catch (e) {
+          document.getElementById("piStatus").innerText = "يعمل في الوضع المستقل";
+        }
+      };
+      script.onerror = function() {
+        document.getElementById("piStatus").innerText = "وضع المتصفح العادي";
+      };
+      document.head.appendChild(script);
+    })();
+
+    // قاموس تبسيط الكلمات الدارجة قبل الترجمة
+    function normalizeDialect(text) {
+      const map = {
+        "شن الجو": "كيف الحال",
+        "باهي": "جيد",
+        "هلبا": "كثيرا",
+        "توا": "الآن",
+        "نبغى": "أريد",
+        "عايز": "أريد",
+        "شلونك": "كيف حالك",
+        "واش راك": "كيف حالك"
+      };
+      let cleaned = text;
+      for (const [dialect, standard] of Object.entries(map)) {
+        cleaned = cleaned.replace(new RegExp(dialect, "g"), standard);
+      }
+      return cleaned;
+    }
+
+    async function translateText() {
+      const rawText = document.getElementById("inputText").value.trim();
+      const from = document.getElementById("sourceLang").value;
+      const to = document.getElementById("targetLang").value;
+      const output = document.getElementById("outputText");
+      const btn = document.getElementById("translateBtn");
+
+      if (!rawText) {
+        output.innerText = "يرجى كتابة نص أولاً.";
+        return;
+      }
+
+      if (from === to) {
+        output.innerText = rawText;
+        return;
+      }
+
+      btn.disabled = true;
+      output.innerText = "جاري الترجمة...";
+
+      const textToTranslate = (from === "ar") ? normalizeDialect(rawText) : rawText;
+
+      try {
+        const baseEndpoint = ["https://api.mymemory", "translated.net", "get"].join(".").replace(".get", "/get");
+        const apiUrl = baseEndpoint + "?q=" + encodeURIComponent(textToTranslate) + "&langpair=" + from + "|" + to;
+        const response = await fetch(apiUrl);
+        const data = await response.json();
+
+        if (data && data.responseData && data.responseData.translatedText) {
+          output.innerText = data.responseData.translatedText;
+        } else {
+          output.innerText = "تعذر الحصول على ترجمة، حاول مجدداً.";
+        }
+      } catch (error) {
+        output.innerText = "خطأ في الاتصال بالإنترنت.";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
