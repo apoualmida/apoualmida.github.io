@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لهجتي (Lahjati) - مترجم رواد Pi</title>
+    <!-- مكتبة شبكة Pi الرسمية -->
+    <script src="https://minepi.com"></script>
+    <!-- مكتبة قراءة النصوص من الصور -->
+    <script src="https://jsdelivr.net"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1a1625;
+            color: #ffffff;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+        .container {
+            max-width: 500px;
+            margin: auto;
+            background: #251f33;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+        h1 { color: #f3ba2f; margin-bottom: 5px; font-size: 26px; }
+        .subtitle { color: #b8b2c8; font-size: 14px; margin-bottom: 15px; }
+        .status-badge {
+            display: inline-block;
+            background: #362e49;
+            color: #f3ba2f;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+        .row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .col { flex: 1; text-align: right; min-width: 0; }
+        label { display: block; font-size: 13px; color: #b8b2c8; margin-bottom: 5px; }
+        select, textarea, input[type="file"] {
+            width: 100%;
+            background: #1a1625;
+            color: #fff;
+            border: 1px solid #453a5e;
+            border-radius: 10px;
+            padding: 10px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        textarea { height: 100px; resize: none; }
+        button {
+            width: 100%;
+            background: #f3ba2f;
+            color: #1a1625;
+            border: none;
+            padding: 14px;
+            font-size: 17px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover { background: #e0a822; }
+        .ocr-section {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #362e49;
+            text-align: right;
+        }
+        .result-box {
+            margin-top: 20px;
+            background: #1a1625;
+            border-right: 4px solid #f3ba2f;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: right;
+            min-height: 60px;
+            font-size: 16px;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+        #ocrStatus { color: #f3ba2f; font-size: 13px; margin-top: 8px; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🌍 لهجتي (Lahjati)</h1>
+    <div class="subtitle">تواصل وترجم بلغتك ولهجتك مع رواد Pi حول العالم</div>
+    <div id="piStatus" class="status-badge">وضع الضيف (افتح التطبيق من متصفح Pi)</div>
+
+    <div class="row">
+        <div class="col">
+            <label>من لغة / لهجة:</label>
+            <select id="sourceLang">
+                <option value="ar">العربية / اللهجات</option>
+                <option value="en">الإنجليزية (English)</option>
+                <option value="fr">الفرنسية (Français)</option>
+                <option value="es">الإسبانية (Español)</option>
+                <option value="tr">التركية (Türkçe)</option>
+                <option value="de">الألمانية (Deutsch)</option>
+                <option value="it">الإيطالية (Italiano)</option>
+                <option value="ru">الروسية (Русский)</option>
+                <option value="zh">الصينية (中文)</option>
+                <option value="hi">الهندية (हिन्दी)</option>
+            </select>
+        </div>
+        <div class="col">
+            <label>إلى لغة:</label>
+            <select id="targetLang">
+                <option value="en">الإنجليزية (English)</option>
+                <option value="ar">العربية (العربية)</option>
+                <option value="fr">الفرنسية (Français)</option>
+                <option value="es">الإسبانية (Español)</option>
+                <option value="tr">التركية (Türkçe)</option>
+                <option value="de">الألمانية (Deutsch)</option>
+                <option value="it">الإيطالية (Italiano)</option>
+                <option value="ru">الروسية (Русский)</option>
+                <option value="zh">الصينية (中文)</option>
+                <option value="hi">الهندية (हिन्दी)</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="col">
+        <label>اكتب رسالتك أو اللهجة المراد ترجمتها:</label>
+        <textarea id="inputText" placeholder="اكتب هنا... مثلاً: شن الأمور كيف الحال"></textarea>
+    </div>
+
+    <button onclick="translateText()">ترجم الآن 🔄</button>
+
+    <div class="ocr-section">
+        <label>📸 أو ارفع لقطة شاشة (Screenshot) لاستخراج النص وترجمته:</label>
+        <input type="file" id="imageInput" accept="image/*" onchange="processImage()">
+        <div id="ocrStatus"></div>
+    </div>
+
+    <div class="col" style="margin-top: 15px;">
+        <label>الترجمة:</label>
+        <div id="outputText" class="result-box">ستظهر الترجمة هنا...</div>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
