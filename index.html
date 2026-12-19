@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لهجتي (Lahjati)</title>
+  <style>
+    body{font-family:Tahoma,Arial,sans-serif;background:#14142b;color:#fff;margin:0;padding:16px}
+    .box{max-width:500px;margin:auto;background:#1e1e38;padding:20px;border-radius:16px;box-shadow:0 4px 15px rgba(0,0,0,.4)}
+    h1{color:#f4c430;text-align:center;font-size:24px;margin:0 0 8px}
+    .sub{text-align:center;color:#b8b8d0;font-size:13px;margin-bottom:14px}
+    .badge{background:#2c2c4e;color:#f4c430;text-align:center;padding:8px;border-radius:20px;font-size:12px;margin-bottom:16px;border:1px solid #3f3f6e}
+    .row{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+    .col{flex:1}
+    label{display:block;font-size:12px;color:#ccc;margin-bottom:4px}
+    select,textarea{width:100%;background:#14142b;color:#fff;border:1px solid #3f3f6e;border-radius:10px;padding:10px;font-size:14px;box-sizing:border-box}
+    .swap{background:#2c2c4e;color:#f4c430;border:1px solid #3f3f6e;border-radius:10px;padding:10px 12px;font-size:18px;cursor:pointer;margin-top:18px}
+    .btn{width:100%;background:#f4c430;color:#14142b;border:none;border-radius:10px;padding:13px;font-size:17px;font-weight:bold;cursor:pointer;margin-top:12px}
+    .btn:disabled{background:#777;color:#ccc}
+    .res{background:#14142b;border:1px solid #3f3f6e;border-right:4px solid #f4c430;border-radius:10px;padding:14px;min-height:50px;margin-top:12px;font-size:16px;line-height:1.6;white-space:pre-wrap}
+    .acts{display:flex;gap:8px;margin-top:10px}
+    .sbtn{flex:1;background:#2c2c4e;color:#fff;border:1px solid #3f3f6e;border-radius:8px;padding:10px;font-size:14px;cursor:pointer}
+    .hist{margin-top:20px;border-top:1px solid #2c2c4e;padding-top:12px}
+    .hh{display:flex;justify-content:space-between;font-size:13px;color:#b8b8d0;margin-bottom:8px}
+    .clr{background:none;border:none;color:#ff6b6b;font-size:12px;cursor:pointer}
+    .bbl{background:#14142b;border:1px solid #2c2c4e;border-radius:10px;padding:10px;margin-bottom:8px;font-size:14px}
+    .orig{color:#aaa;font-size:12px;margin-bottom:4px}
+    .trns{color:#f4c430;font-weight:bold}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>🌍 لهجتي (Lahjati)</h1>
+    <div class="sub">تواصل وترجم بلغتك ولهجتك مع رواد Pi حول العالم</div>
+    <div class="badge" id="piStatus">جاري التحقق من متصفح Pi...</div>
+    <div class="row">
+      <div class="col"><label>من لغة / لهجة:</label><select id="sourceLang"></select></div>
+      <button class="swap" onclick="swapLanguages()">⇄</button>
+      <div class="col"><label>إلى لغة:</label><select id="targetLang"></select></div>
+    </div>
+    <label>اكتب رسالتك أو اللهجة المراد ترجمتها:</label>
+    <textarea id="inputText" rows="3" placeholder="اكتب هنا..."></textarea>
+    <button class="btn" id="translateBtn" onclick="translateText()">ترجم الآن 🔄</button>
+    <label style="margin-top:14px">الترجمة:</label>
+    <div class="res" id="outputText">ستظهر الترجمة هنا...</div>
+    <div class="acts">
+      <button class="sbtn" id="copyBtn" onclick="copyResult()">📋 نسخ للرد</button>
+      <button class="sbtn" onclick="shareResult()">📤 مشاركة</button>
+    </div>
+    <div class="hist">
+      <div class="hh"><span>💬 سجل المحادثة السريعة:</span><button class="clr" onclick="clearHistory()">مسح السجل</button></div>
+      <div id="chatHistory"></div>
+    </div>
+  </div>
+  <script>
+    const langs=[
+      ["ar","العربية / اللهجات"],["en","الإنجليزية (English)"],["zh-CN","الصينية المبسطة (中文)"],["zh-TW","الصينية التقليدية (繁體中文)"],
+      ["hi","الهندية (हिन्दी)"],["vi","الفيتنامية (Tiếng Việt)"],["ko","الكورية (한국어)"],["id","الإندونيسية (Bahasa Indonesia)"],
+      ["tl","الفلبينية (Tagalog)"],["es","الإسبانية (Español)"],["fr","الفرنسية (Français)"],["pt","البرتغالية (Português)"],
+      ["ru","الروسية (Русский)"],["tr","التركية (Türkçe)"],["de","الألمانية (Deutsch)"],["ja","اليابانية (日本語)"],
+      ["ur","الأردية (اردو)"],["bn","البنغالية (বাংলা)"],["fa","الفارسية (فارسی)"],["ms","الماليزية (Bahasa Melayu)"],
+      ["th","التايلاندية (ไทย)"],["it","الإيطالية (Italiano)"]
+    ];
+    const s=document.getElementById("sourceLang"),t=document.getElementById("targetLang");
+    langs.forEach(l=>{s.add(new Option(l[1],l[0]));t.add(new Option(l[1],l[0]))});
+    s.value="ar";t.value="en";
+
+    (function(){
+      const sc=document.createElement("script");
+      sc.src=["https://sdk","minepi.com","pi-sdk.js"].join("/").replace("sdk/","sdk.");
+      sc.onload=()=>{try{if(typeof Pi!=="undefined"){Pi.init({version:"2.0",sandbox:false});document.getElementById("piStatus").innerText="✅ متصل بمتصفح Pi Network"}}catch(e){document.getElementById("piStatus").innerText="وضع الضيف"}};
+      sc.onerror=()=>{document.getElementById("piStatus").innerText="وضع الضيف (افتح التطبيق من متصفح Pi)"};
+      document.head.appendChild(sc);
+    })();
+
+    function normalizeDialect(txt){
+      const m={"شن الجو":"كيف الحال","شن الاخبار":"ما الأخبار","باهي":"جيد","هلبا":"كثيرا","توا":"الآن","نبغى":"أريد","نبي":"أريد","عايز":"أريد","شلونك":"كيف حالك","واش راك":"كيف حالك","مليح":"جيد","برشا":"كثيرا"};
+      for(const[k,v]of Object.entries(m))txt=txt.replace(new RegExp(k,"g"),v);
+      return txt;
+    }
+    function swapLanguages(){const tmp=s.value;s.value=t.value;t.value=tmp}
+    async function translateText(){
+      const raw=document.getElementById("inputText").value.trim(),from=s.value,to=t.value,out=document.getElementById("outputText"),btn=document.getElementById("translateBtn");
+      if(!raw){out.innerText="يرجى كتابة نص أولاً.";return}
+      if(from===to){out.innerText=raw;return}
+      btn.disabled=true;out.innerText="جاري الترجمة...";
+      const q=(from==="ar")?normalizeDialect(raw):raw;
+      try{
+        const ep=["https://api.mymemory","translated.net","get"].join(".").replace(".get","/get");
+        const r=await fetch(ep+"?q="+encodeURIComponent(q)+"&langpair="+from+"|"+to);
+        const d=await r.json();
+        if(d&&d.responseData&&d.responseData.translatedText){
+          const tr=d.responseData.translatedText;
+          out.innerText=tr;
+          const b=document.createElement("div");b.className="bbl";
+          b.innerHTML="<div class='orig'>"+raw+"</div><div class='trns'>"+tr+"</div>";
+          document.getElementById("chatHistory").prepend(b);
+        }else out.innerText="تعذر الحصول على ترجمة، حاول مجدداً.";
+      }catch(e){out.innerText="خطأ في الاتصال بالإنترنت."}
+      finally{btn.disabled=false}
+    }
+    function copyResult(){
+      const txt=document.getElementById("outputText").innerText,cb=document.getElementById("copyBtn");
+      if(!txt||txt.startsWith("ستظهر")||txt.startsWith("جاري"))return;
+      navigator.clipboard.writeText(txt).then(()=>{cb.innerText="✔ تم النسخ!";setTimeout(()=>cb.innerText="📋 نسخ للرد",2000)});
+    }
+    function shareResult(){
+      const txt=document.getElementById("outputText").innerText;
+      if(!txt||txt.startsWith("ستظهر")||txt.startsWith("جاري"))return;
+      if(navigator.share)navigator.share({text:txt});else copyResult();
+    }
+    function clearHistory(){document.getElementById("chatHistory").innerHTML=""}
+  </script>
+</body>
+</html>
