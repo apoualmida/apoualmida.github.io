@@ -216,7 +216,6 @@
   </div>
 
   <script>
-    // تهيئة Pi SDK بأمان ودون بتر الروابط
     (function loadPiSDK() {
       const script = document.createElement("script");
       script.src = ["https://sdk", "minepi.com", "pi-sdk.js"].join("/").replace("sdk/", "sdk.");
@@ -236,7 +235,6 @@
       document.head.appendChild(script);
     })();
 
-    // قاموس اللهجات العربية
     function normalizeDialect(text) {
       const map = {
         "شن الجو": "كيف الحال",
@@ -259,7 +257,6 @@
       return cleaned;
     }
 
-    // عكس اللغات لتسهيل الحوار بين طرفين
     function swapLanguages() {
       const src = document.getElementById("sourceLang");
       const tgt = document.getElementById("targetLang");
@@ -310,19 +307,17 @@
       }
     }
 
-    // نسخ الترجمة بلمسة واحدة
     function copyResult() {
       const text = document.getElementById("outputText").innerText;
       const copyBtn = document.getElementById("copyBtn");
       if (!text || text === "ستظهر الترجمة هنا..." || text === "جاري الترجمة...") return;
 
-      navigator.clipboard.writeText(text).then(() => {
+      navigator.clipboard.writeText(text).then(function() {
         copyBtn.innerText = "✔ تم النسخ!";
-        setTimeout(() => { copyBtn.innerText = "📋 نسخ للرد"; }, 2000);
+        setTimeout(function() { copyBtn.innerText = "📋 نسخ للرد"; }, 2000);
       });
     }
 
-    // مشاركة الترجمة مباشرة مع تطبيقات الدردشة
     function shareResult() {
       const text = document.getElementById("outputText").innerText;
       if (!text || text === "ستظهر الترجمة هنا..." || text === "جاري الترجمة...") return;
@@ -334,8 +329,17 @@
       }
     }
 
-    // إضافة الرسالة لسجل المحادثة في أسفل الشاشة
     function addToHistory(original, translated) {
       const historyBox = document.getElementById("chatHistory");
       const item = document.createElement("div");
       item.className = "chat-bubble";
+      item.innerHTML = "<div class='chat-orig'>" + original + "</div><div class='chat-trans'>" + translated + "</div>";
+      historyBox.prepend(item);
+    }
+
+    function clearHistory() {
+      document.getElementById("chatHistory").innerHTML = "";
+    }
+  </script>
+</body>
+</html>
