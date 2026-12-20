@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لهجتي برو | Lahjati Pi</title>
+    <style>
+        :root {
+            --pi-purple: #593B8B;
+            --pi-dark: #3b2363;
+            --pi-gold: #FBB03B;
+            --bg-light: #f3f4f8;
+            --card-bg: #ffffff;
+            --text-dark: #1e293b;
+        }
+        * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+        body { margin: 0; padding: 0; background: var(--bg-light); color: var(--text-dark); display: flex; justify-content: center; }
+        .app-shell { width: 100%; max-width: 500px; min-height: 100vh; background: var(--card-bg); display: flex; flex-direction: column; }
+        header { background: linear-gradient(135deg, var(--pi-purple), var(--pi-dark)); color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+        header h1 { margin: 0; font-size: 1.2rem; }
+        .user-badge { background: rgba(255,255,255,0.2); color: var(--pi-gold); padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; }
+        .tab-content { display: none; padding: 12px; flex: 1; padding-bottom: 75px; flex-direction: column; gap: 10px; }
+        .tab-content.active { display: flex; }
+        .lang-bar, .btn-row { display: flex; gap: 6px; align-items: center; }
+        select, input[type="text"] { flex: 1; min-width: 0; width: 100%; padding: 9px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.85rem; background: #fff; }
+        .friends-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+        .friend-chip { background: #efeaf7; color: var(--pi-purple); border: 1px solid #d8ccf0; padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; white-space: nowrap; cursor: pointer; }
+        .friend-chip.active { background: var(--pi-purple); color: #fff; }
+        .chat-box { height: 240px; overflow-y: auto; background: #f8fafc; border-radius: 12px; padding: 10px; border: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 8px; }
+        .msg { max-width: 85%; padding: 9px 12px; border-radius: 14px; font-size: 0.9rem; line-height: 1.4; word-wrap: break-word; }
+        .msg.me { align-self: flex-start; background: var(--pi-purple); color: #fff; }
+        .msg.other { align-self: flex-end; background: #e2e8f0; color: #1e293b; }
+        .msg.system { align-self: center; background: #fef3c7; color: #92400e; font-size: 0.78rem; text-align: center; }
+        .msg-trans { margin-top: 5px; padding-top: 5px; border-top: 1px solid rgba(255,255,255,0.25); color: var(--pi-gold); font-size: 0.85rem; }
+        .msg.other .msg-trans { border-color: #cbd5e1; color: var(--pi-purple); }
+        textarea { width: 100%; height: 65px; padding: 10px; border-radius: 12px; border: 1px solid #cbd5e1; font-size: 0.92rem; resize: none; }
+        button { padding: 10px; border: none; border-radius: 10px; font-size: 0.9rem; font-weight: bold; cursor: pointer; }
+        .btn-primary { flex: 2; background: var(--pi-purple); color: #fff; }
+        .btn-gold { flex: 1; background: var(--pi-gold); color: #000; }
+        .btn-mic { background: #ef4444; color: #fff; padding: 10px 14px; }
+        .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; }
+        .card h3 { margin: 0 0 6px; color: var(--pi-purple); font-size: 1rem; }
+        .contact-tag { display: inline-block; margin-top: 6px; background: #efeaf7; color: var(--pi-purple); padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: bold; }
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 500px; background: #fff; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-around; padding: 8px 0; z-index: 99; }
+        .nav-item { background: none; color: #64748b; font-size: 0.8rem; padding: 6px 12px; }
+        .nav-item.active { color: var(--pi-purple); font-weight: bold; }
+        .status { font-size: 0.78rem; color: #64748b; text-align: center; min-height: 16px; }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+    <header>
+        <h1>🌐 لهجتي Pi</h1>
+        <div id="userStatus" class="user-badge">رائد Pi</div>
+    </header>
+
+    <div id="tab-chat" class="tab-content active">
+        <div class="btn-row">
+            <input type="text" id="newFriendInput" placeholder="أضف صديقاً (@username)...">
+            <button id="addFriendBtn" class="btn-gold" style="flex:0.5;">+ إضافة</button>
+        </div>
+        <div class="friends-bar" id="friendsList">
+            <div class="friend-chip active" onclick="selectChat('الغرفة العامة', this)">🌍 الغرفة العامة</div>
+        </div>
+        <div class="lang-bar">
+            <select id="sourceLang">
+                <option value="ar-ly">🇱🇾 ليبي / عامية</option>
+                <option value="ar">🇸🇦 عربية فصحى</option>
+                <option value="hi">🇮🇳 هندي (Hindi)</option>
+                <option value="en">🇺🇸 إنجليزي (English)</option>
+                <option value="fr">🇫🇷 فرنسي (Français)</option>
+                <option value="tr">🇹🇷 تركي (Türkçe)</option>
+            </select>
+            <span>⬅️</span>
+            <select id="targetLang">
+                <option value="hi">🇮🇳 هندي (Hindi)</option>
+                <option value="en">🇺🇸 إنجليزي (English)</option>
+                <option value="ar">🇸🇦 عربي (Arabic)</option>
+                <option value="fr">🇫🇷 فرنسي (Français)</option>
+                <option value="tr">🇹🇷 تركي (Türkçe)</option>
+            </select>
+        </div>
+        <div class="chat-box" id="chatBox">
+            <div class="msg system">جاري تحميل الرسائل المباشرة...</div>
+        </div>
+        <div id="statusText" class="status"></div>
+        <textarea id="inputText" placeholder="اكتب رسالتك هنا..."></textarea>
+        <div class="btn-row">
+            <button id="sendBtn" class="btn-primary">إرسال وترجمة 🚀</button>
+            <button id="micBtn" class="btn-mic">🎤</button>
+        </div>
+    </div>
+    <div id="tab-market" class="tab-content">
+        <div class="card">
+            <h3>➕ أضف منتجاً للبيع بالـ Pi</h3>
+            <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+                <input type="text" id="prodTitle" placeholder="اسم المنتج أو الخدمة">
+                <input type="text" id="prodPrice" placeholder="السعر بالـ Pi (مثال: 10 Pi)">
+                <input type="text" id="prodContact" placeholder="ايميلك أو صفحتك للتواصل">
+                <button id="addProdBtn" class="btn-primary">نشر المنتج في السوق 🛍️</button>
+            </div>
+        </div>
+        <div id="marketList" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+
+    <div id="tab-news" class="tab-content">
+        <div class="card"><h3>📰 أخبار مجتمع Pi</h3><p>تابع آخر تحديثات الشبكة المفتوحة وتطبيقات النظام البيئي.</p></div>
+        <div class="card"><h3>🛡️ تنبيه أمني</h3><p>لا تشارك عبارة المرور المكونة من 24 كلمة مع أي شخص.</p></div>
+    </div>
+
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="switchTab('chat', this)">💬 الدردشة</button>
+        <button class="nav-item" onclick="switchTab('market', this)">🛍️ السوق</button>
+        <button class="nav-item" onclick="switchTab('news', this)">📰 أخبار Pi</button>
+    </nav>
+</div>
+
+<script>
+const DB_URL = atob("aHR0cHM6Ly9sYWhqYXRpLXBpLWRlZmF1bHQtcnRkYi5maXJlYmFzZWlvLmNvbS8=");
+let currentPioneer = "رائد_Pi";
+let activeChat = "الغرفة العامة";
+
+function switchTab(tabName, btn) {
+    document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+    document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
+    document.getElementById("tab-" + tabName).classList.add("active");
+    btn.classList.add("active");
+    if (tabName === "market") renderMarket();
+}
+
+function selectChat(name, chipEl) {
+    activeChat = name;
+    document.querySelectorAll(".friend-chip").forEach(c => c.classList.remove("active"));
+    chipEl.classList.add("active");
+    loadMessages();
+}
+
+document.getElementById("addFriendBtn").onclick = () => {
+    const val = document.getElementById("newFriendInput").value.trim();
+    if (!val) return;
+    const chip = document.createElement("div");
+    chip.className = "friend-chip";
+    chip.textContent = "👤 " + val;
+    chip.onclick = () => selectChat(val, chip);
+    document.getElementById("friendsList").appendChild(chip);
+    document.getElementById("newFriendInput").value = "";
+    selectChat(val, chip);
+};
+
+const dict = { "شن الجو":"كيف الحال", "شني":"ماذا", "شنو":"ماذا", "باهي":"حسناً", "هلبة":"كثيراً", "توا":"الآن", "نبي":"أريد", "مش":"ليس", "وين":"أين", "علاش":"لماذا", "قداش":"كم", "كويس":"جيد", "مليح":"جيد" };
+
+async function translateNow(raw) {
+    let text = raw, src = document.getElementById("sourceLang").value, tgt = document.getElementById("targetLang").value;
+    if (src === "ar-ly") {
+        for (const [k, v] of Object.entries(dict)) text = text.replace(new RegExp(`(^|\\s)${k}(?=\\s|$|[؟!.,])`, "g"), `$1${v}`);
+        src = "ar";
+    }
+    if (src === tgt) return text;
+    const gUrl = atob("aHR0cHM6Ly90cmFuc2xhdGUuZ29vZ2xlYXBpcy5jb20vdHJhbnNsYXRlX2Evc2luZ2xlP2NsaWVudD1ndHgmc2w9");
+    const mUrl = atob("aHR0cHM6Ly9hcGkubXltZW1vcnkudHJhbnNsYXRlZC5uZXQvZ2V0P3E9");
+    try {
+        const res = await fetch(`${gUrl}${src}&tl=${tgt}&dt=t&q=${encodeURIComponent(text)}`);
+        const data = await res.json();
+        return data[0].map(i => i[0]).join("");
+    } catch (e) {
+        const fb = await fetch(`${mUrl}${encodeURIComponent(text)}&langpair=${src}|${tgt}`);
+        const fbData = await fb.json();
+        return fbData.responseData.translatedText;
+    }
+}
+
+document.getElementById("sendBtn").onclick = async () => {
+    const input = document.getElementById("inputText");
+    const status = document.getElementById("statusText");
+    const text = input.value.trim();
+    if (!text) return;
+    status.textContent = "⏳ جاري الترجمة والإرسال...";
+    try {
+        const trans = await translateNow(text);
+        await fetch(`${DB_URL}messages.json`, {
+            method: "POST",
+            body: JSON.stringify({ sender: currentPioneer, chat: activeChat, original: text, translated: trans, time: Date.now() })
+        });
+        input.value = "";
+        status.textContent = "✅ أُرسلت للجميع!";
+        loadMessages();
+    } catch (e) {
+        status.textContent = "❌ خطأ في الشبكة";
+    }
+};
+
+async function loadMessages() {
+    try {
+        const res = await fetch(`${DB_URL}messages.json`);
+        const data = await res.json();
+        const box = document.getElementById("chatBox");
+        box.innerHTML = `<div class="msg system">محادثة مباشرة: <b>${activeChat}</b></div>`;
+        if (!data) return;
+        Object.values(data).filter(m => m.chat === activeChat).slice(-35).forEach(m => {
+            const isMe = m.sender === currentPioneer;
+            box.innerHTML += `<div class="msg ${isMe ? 'me' : 'other'}"><div style="font-size:0.72rem;opacity:0.8;">${m.sender}</div><div>${m.original}</div><div class="msg-trans">${m.translated}</div></div>`;
+        });
+        box.scrollTop = box.scrollHeight;
+    } catch (e) {}
+}
+setInterval(loadMessages, 3500);
+loadMessages();
+
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SpeechRec) {
+    const rec = new SpeechRec();
+    document.getElementById("micBtn").onclick = () => {
+        rec.lang = document.getElementById("sourceLang").value.startsWith("ar") ? "ar-SA" : document.getElementById("sourceLang").value;
+        rec.start();
+        document.getElementById("statusText").textContent = "🎙️ تحدث الآن...";
+    };
+    rec.onresult = (e) => {
+        document.getElementById("inputText").value = e.results[0][0].transcript;
+        document.getElementById("statusText").textContent = "✅ تم التقاط الصوت";
+    };
+}
+
+document.getElementById("addProdBtn").onclick = async () => {
+    const title = document.getElementById("prodTitle").value.trim();
+    const price = document.getElementById("prodPrice").value.trim();
+    const contact = document.getElementById("prodContact").value.trim();
+    if (!title || !price || !contact) return alert("أكمل جميع الحقول");
+    await fetch(`${DB_URL}market.json`, {
+        method: "POST",
+        body: JSON.stringify({ title, price, contact, seller: currentPioneer })
+    });
+    document.getElementById("prodTitle").value = "";
+    document.getElementById("prodPrice").value = "";
+    document.getElementById("prodContact").value = "";
+    renderMarket();
+};
+
+async function renderMarket() {
+    const list = document.getElementById("marketList");
+    try {
+        const res = await fetch(`${DB_URL}market.json`);
+        const data = await res.json();
+        list.innerHTML = "";
+        if (!data) return;
+        Object.values(data).reverse().forEach(p => {
+            list.innerHTML += `<div class="card"><h3>${p.title} — <span style="color:#d97706;">${p.price}</span></h3><p style="font-size:0.78rem;color:#64748b;">البائع: ${p.seller || 'رائد Pi'}</p><div class="contact-tag">📧 للتواصل: ${p.contact}</div></div>`;
+        });
+    } catch (e) {}
+}
+renderMarket();
+
+const s = document.createElement("script");
+s.src = atob("aHR0cHM6Ly9zZGsubWluZXBpLmNvbS9waS1zZGsuanM=");
+s.onload = async () => {
+    if (window.Pi) {
+        window.Pi.init({ version: "2.0", sandbox: false });
+        try {
+            const auth = await window.Pi.authenticate(['username'], () => {});
+            currentPioneer = "@" + auth.user.username;
+            document.getElementById("userStatus").textContent = currentPioneer;
+        } catch (e) {}
+    }
+};
+document.head.appendChild(s);
+</script>
+</body>
+</html>
