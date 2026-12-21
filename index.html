@@ -136,6 +136,11 @@
             <button id="sendBtn" class="btn-primary">إرسال وترجمة</button>
             <button id="micBtn" class="btn-mic">MIC</button>
         </div>
+        let lastSend = 0;
+function cleanStr(t) {
+    if (!t || !t.trim() || t.length > 500) return "";
+    return t.replace(/</g, "&lt;").replace(/>/g, "&gt;").trim();
+}
     </div>
 
     <div id="tab-market" class="tab-content">
