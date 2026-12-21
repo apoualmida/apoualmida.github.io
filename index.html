@@ -12,24 +12,28 @@
         header { background: linear-gradient(135deg, var(--pi-purple), var(--pi-dark)); color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
         header h1 { margin: 0; font-size: 1.15rem; white-space: nowrap; }
         .header-tools { display: flex; align-items: center; gap: 6px; }
-        .ui-lang-select { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.3); border-radius: 16px; padding: 4px 8px; font-size: 0.75rem; font-weight: bold; width: auto; flex: none; }
+        .ui-lang-select { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.3); border-radius: 16px; padding: 4px 8px; font-size: 0.75rem; font-weight: bold; }
         .ui-lang-select option { color: #000; background: #fff; }
-        .user-badge { background: rgba(255,255,255,0.2); color: var(--pi-gold); padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; white-space: nowrap; }
-        .tab-content { display: none; padding: 12px; flex: 1; padding-bottom: 75px; flex-direction: column; gap: 10px; }
+        .user-badge { background: rgba(255,255,255,0.2); color: var(--pi-gold); padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; }
+        .stats-bar { background: #efeaf7; color: var(--pi-purple); padding: 6px 12px; border-radius: 10px; font-size: 0.8rem; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+        .dot-live { height: 8px; width: 8px; background: #22c55e; border-radius: 50%; display: inline-block; margin-inline-end: 5px; }
+        .tab-content { display: none; padding: 12px; flex: 1; padding-bottom: 75px; flex-direction: column; gap: 8px; }
         .tab-content.active { display: flex; }
         .lang-bar, .btn-row { display: flex; gap: 6px; align-items: center; }
-        select, input[type="text"] { flex: 1; min-width: 0; width: 100%; padding: 9px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.85rem; background: #fff; }
+        select, input[type="text"] { flex: 1; min-width: 0; width: 100%; padding: 8px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.85rem; background: #fff; }
         .friends-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
         .friend-chip { background: #efeaf7; color: var(--pi-purple); border: 1px solid #d8ccf0; padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; white-space: nowrap; cursor: pointer; }
         .friend-chip.active { background: var(--pi-purple); color: #fff; }
-        .chat-box { height: 240px; overflow-y: auto; background: #f8fafc; border-radius: 12px; padding: 10px; border: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 8px; }
-        .msg { max-width: 85%; padding: 9px 12px; border-radius: 14px; font-size: 0.9rem; line-height: 1.4; word-wrap: break-word; }
+        .chat-box { height: 230px; overflow-y: auto; background: #f8fafc; border-radius: 12px; padding: 10px; border: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 8px; }
+        .msg { max-width: 88%; padding: 8px 12px; border-radius: 14px; font-size: 0.9rem; line-height: 1.4; word-wrap: break-word; }
         .msg.me { align-self: flex-start; background: var(--pi-purple); color: #fff; }
         .msg.other { align-self: flex-end; background: #e2e8f0; color: #1e293b; }
         .msg.system { align-self: center; background: #fef3c7; color: #92400e; font-size: 0.78rem; text-align: center; }
         .msg-trans { margin-top: 5px; padding-top: 5px; border-top: 1px solid rgba(255,255,255,0.25); color: var(--pi-gold); font-size: 0.85rem; }
         .msg.other .msg-trans { border-color: #cbd5e1; color: var(--pi-purple); }
-        textarea { width: 100%; height: 65px; padding: 10px; border-radius: 12px; border: 1px solid #cbd5e1; font-size: 0.92rem; resize: none; }
+        .msg-tools { display: flex; gap: 8px; margin-top: 4px; font-size: 0.75rem; opacity: 0.9; }
+        .mini-btn { background: rgba(0,0,0,0.12); color: inherit; padding: 2px 7px; border-radius: 6px; font-size: 0.72rem; }
+        textarea { width: 100%; height: 60px; padding: 10px; border-radius: 12px; border: 1px solid #cbd5e1; font-size: 0.92rem; resize: none; }
         button { padding: 10px; border: none; border-radius: 10px; font-size: 0.9rem; font-weight: bold; cursor: pointer; }
         .btn-primary { flex: 2; background: var(--pi-purple); color: #fff; }
         .btn-gold { flex: 1; background: var(--pi-gold); color: #000; }
@@ -41,6 +45,9 @@
         .nav-item { background: none; color: #64748b; font-size: 0.8rem; padding: 6px 12px; }
         .nav-item.active { color: var(--pi-purple); font-weight: bold; }
         .status { font-size: 0.78rem; color: #64748b; text-align: center; min-height: 16px; }
+        .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 999; justify-content: center; align-items: center; padding: 16px; }
+        .modal-box { background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 360px; text-align: center; }
+        .stars { font-size: 1.6rem; cursor: pointer; margin: 10px 0; letter-spacing: 4px; }
     </style>
 </head>
 <body>
@@ -49,92 +56,53 @@
         <h1>Lahjati Pi</h1>
         <div class="header-tools">
             <select id="uiLangSelect" class="ui-lang-select" onchange="changeUILang(this.value)">
-                <option value="ar">العربية</option>
-                <option value="en">English</option>
-                <option value="hi">हिन्दी</option>
-                <option value="zh">中文</option>
-                <option value="vi">Tiếng Việt</option>
-                <option value="ko">한국어</option>
-                <option value="es">Español</option>
-                <option value="fr">Français</option>
-                <option value="tr">Türkçe</option>
+                <option value="ar">العربية</option><option value="en">English</option><option value="hi">हिन्दी</option>
+                <option value="zh">中文</option><option value="vi">Tiếng Việt</option><option value="ko">한국어</option>
+                <option value="es">Español</option><option value="fr">Français</option><option value="tr">Türkçe</option>
             </select>
             <div id="userStatus" class="user-badge">Pioneer</div>
         </div>
     </header>
+
     <div id="tab-chat" class="tab-content active">
+        <div class="stats-bar">
+            <span><span class="dot-live"></span><span id="pioneerCountLabel">الرواد النشطون:</span> <b id="pioneerCount">...</b></span>
+            <span id="roomTypeBadge">غرفة عامة</span>
+        </div>
         <div class="btn-row">
-            <input type="text" id="newFriendInput" placeholder="أضف صديقاً (@username)...">
-            <button id="addFriendBtn" class="btn-gold" style="flex:0.5;">+ إضافة</button>
+            <input type="text" id="newFriendInput" placeholder="دردشة خاصة مع (@username)...">
+            <button id="addFriendBtn" class="btn-gold" style="flex:0.5;">+ خاص</button>
         </div>
         <div class="friends-bar" id="friendsList">
-            <div class="friend-chip active" id="publicRoomChip" onclick="selectChat('الغرفة العامة', this)">الغرفة العامة</div>
+            <div class="friend-chip active" id="publicRoomChip" onclick="selectPublic(this)">الغرفة العامة</div>
         </div>
         <div class="lang-bar">
             <select id="sourceLang">
-                <option value="ar">العربية (Arabic)</option>
-                <option value="en">الإنجليزية (English)</option>
-                <option value="hi">الهندية (Hindi)</option>
-                <option value="zh-CN">الصينية (Chinese)</option>
-                <option value="vi">الفيتنامية (Vietnamese)</option>
-                <option value="ko">الكورية (Korean)</option>
-                <option value="id">الإندونيسية (Indonesian)</option>
-                <option value="tl">الفلبينية (Tagalog)</option>
-                <option value="es">الإسبانية (Spanish)</option>
-                <option value="fr">الفرنسية (French)</option>
-                <option value="de">الألمانية (German)</option>
-                <option value="ru">الروسية (Russian)</option>
-                <option value="tr">التركية (Turkish)</option>
-                <option value="pt">البرتغالية (Portuguese)</option>
-                <option value="it">الإيطالية (Italian)</option>
-                <option value="ja">اليابانية (Japanese)</option>
-                <option value="ur">الأردية (Urdu)</option>
-                <option value="bn">البنغالية (Bengali)</option>
-                <option value="ha">الهوسا (Hausa)</option>
-                <option value="nl">الهولندية (Dutch)</option>
-                <option value="pl">البولندية (Polish)</option>
-                <option value="th">التايلاندية (Thai)</option>
-                <option value="ms">الملايوية (Malay)</option>
-                <option value="uk">الأوكرانية (Ukrainian)</option>
-                <option value="fa">الفارسية (Persian)</option>
+                <option value="ar">العربية (Arabic)</option><option value="en">الإنجليزية (English)</option><option value="hi">الهندية (Hindi)</option>
+                <option value="zh-CN">الصينية (Chinese)</option><option value="vi">الفيتنامية (Vietnamese)</option><option value="ko">الكورية (Korean)</option>
+                <option value="id">الإندونيسية (Indonesian)</option><option value="tl">الفلبينية (Tagalog)</option><option value="es">الإسبانية (Spanish)</option>
+                <option value="fr">الفرنسية (French)</option><option value="de">الألمانية (German)</option><option value="ru">الروسية (Russian)</option>
+                <option value="tr">التركية (Turkish)</option><option value="pt">البرتغالية (Portuguese)</option><option value="it">الإيطالية (Italian)</option>
+                <option value="ja">اليابانية (Japanese)</option><option value="ur">الأردية (Urdu)</option><option value="bn">البنغالية (Bengali)</option>
+                <option value="ha">الهوسا (Hausa)</option><option value="fa">الفارسية (Persian)</option>
             </select>
             <span>&harr;</span>
             <select id="targetLang">
-                <option value="en">الإنجليزية (English)</option>
-                <option value="ar">العربية (Arabic)</option>
-                <option value="hi">الهندية (Hindi)</option>
-                <option value="zh-CN">الصينية (Chinese)</option>
-                <option value="vi">الفيتنامية (Vietnamese)</option>
-                <option value="ko">الكورية (Korean)</option>
-                <option value="id">الإندونيسية (Indonesian)</option>
-                <option value="tl">الفلبينية (Tagalog)</option>
-                <option value="es">الإسبانية (Spanish)</option>
-                <option value="fr">الفرنسية (French)</option>
-                <option value="de">الألمانية (German)</option>
-                <option value="ru">الروسية (Russian)</option>
-                <option value="tr">التركية (Turkish)</option>
-                <option value="pt">البرتغالية (Portuguese)</option>
-                <option value="it">الإيطالية (Italian)</option>
-                <option value="ja">اليابانية (Japanese)</option>
-                <option value="ur">الأردية (Urdu)</option>
-                <option value="bn">البنغالية (Bengali)</option>
-                <option value="ha">الهوسا (Hausa)</option>
-                <option value="nl">الهولندية (Dutch)</option>
-                <option value="pl">البولندية (Polish)</option>
-                <option value="th">التايلاندية (Thai)</option>
-                <option value="ms">الملايوية (Malay)</option>
-                <option value="uk">الأوكرانية (Ukrainian)</option>
-                <option value="fa">الفارسية (Persian)</option>
+                <option value="en">الإنجليزية (English)</option><option value="ar">العربية (Arabic)</option><option value="hi">الهندية (Hindi)</option>
+                <option value="zh-CN">الصينية (Chinese)</option><option value="vi">الفيتنامية (Vietnamese)</option><option value="ko">الكورية (Korean)</option>
+                <option value="id">الإندونيسية (Indonesian)</option><option value="tl">الفلبينية (Tagalog)</option><option value="es">الإسبانية (Spanish)</option>
+                <option value="fr">الفرنسية (French)</option><option value="de">الألمانية (German)</option><option value="ru">الروسية (Russian)</option>
+                <option value="tr">التركية (Turkish)</option><option value="pt">البرتغالية (Portuguese)</option><option value="it">الإيطالية (Italian)</option>
+                <option value="ja">اليابانية (Japanese)</option><option value="ur">الأردية (Urdu)</option><option value="bn">البنغالية (Bengali)</option>
+                <option value="ha">الهوسا (Hausa)</option><option value="fa">الفارسية (Persian)</option>
             </select>
         </div>
-        <div class="chat-box" id="chatBox">
-            <div class="msg system">جاري تحميل الرسائل المباشرة...</div>
-        </div>
+        <div class="chat-box" id="chatBox"><div class="msg system">جاري التحميل...</div></div>
         <div id="statusText" class="status"></div>
-        <textarea id="inputText" placeholder="اكتب رسالتك هنا..."></textarea>
+        <textarea id="inputText" placeholder="اكتب أو تحدث بالمايك..."></textarea>
         <div class="btn-row">
             <button id="sendBtn" class="btn-primary">إرسال وترجمة</button>
-            <button id="micBtn" class="btn-mic">MIC</button>
+            <button id="micBtn" class="btn-mic">🎤 MIC</button>
         </div>
     </div>
 
@@ -144,8 +112,8 @@
             <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
                 <input type="text" id="prodTitle" placeholder="اسم المنتج أو الخدمة">
                 <input type="text" id="prodPrice" placeholder="السعر بالـ Pi (مثال: 10 Pi)">
-                <input type="text" id="prodContact" placeholder="ايميلك أو صفحتك للتواصل">
-                <button id="addProdBtn" class="btn-primary">نشر المنتج في السوق</button>
+                <input type="text" id="prodContact" placeholder="حسابك أو وسيلة التواصل">
+                <button id="addProdBtn" class="btn-primary">نشر في السوق</button>
             </div>
         </div>
         <div id="marketList" style="display:flex; flex-direction:column; gap:8px;"></div>
@@ -162,32 +130,60 @@
         <button class="nav-item" id="navNews" onclick="switchTab('news', this)">أخبار Pi</button>
     </nav>
 </div>
+
+<div class="modal-bg" id="surveyModal">
+    <div class="modal-box">
+        <h3 style="color:var(--pi-purple);margin:0;">قيم تجربتك في Lahjati Pi</h3>
+        <p style="font-size:0.82rem;color:#64748b;">رأيك يساعدنا في تطوير التطبيق للرواد</p>
+        <div class="stars" id="starBox">
+            <span onclick="setStars(1)">⭐</span><span onclick="setStars(2)">⭐</span><span onclick="setStars(3)">⭐</span><span onclick="setStars(4)">⭐</span><span onclick="setStars(5)">⭐</span>
+        </div>
+        <textarea id="surveyNote" placeholder="أضف ملاحظاتك أو الميزات التي تقترحها..." style="height:65px;margin-bottom:10px;"></textarea>
+        <div class="btn-row">
+            <button class="btn-primary" onclick="submitSurvey()">إرسال التقييم</button>
+            <button class="btn-gold" onclick="document.getElementById('surveyModal').style.display='none'">لاحقاً</button>
+        </div>
+    </div>
+</div>
 <script>
 const DB_URL = atob("aHR0cHM6Ly9sYWhqYXRpLXBpLWRlZmF1bHQtcnRkYi5maXJlYmFzZWlvLmNvbS8=");
-let currentPioneer = "Pioneer";
-let activeChat = "الغرفة العامة";
+let currentPioneer = "Pioneer_" + Math.floor(1000 + Math.random() * 9000);
+let activeRoomId = "public";
+let activeRoomTitle = "الغرفة العامة";
 let lastSend = 0;
+let selectedStars = 5;
+
+let isBanned = localStorage.getItem("lahjati_ban") === "1";
+const badWords = /(ارهاب|إرهاب|سلاح|اسلحة|أسلحة|متفجرات|قنبلة|قتل|داعش|تنظيم|مخدرات|احتيال|passphrase|terror|weapon|bomb|kill|drug|scam|hack)/i;
 
 function cleanStr(t) {
+    if (isBanned) { alert("تم حظر حسابك نهائياً لمخالفة سياسات الأمان."); return ""; }
     if (!t || !t.trim() || t.length > 500) return "";
-    return t.replace(/</g, "&lt;").replace(/>/g, "&gt;").trim();
+    if (badWords.test(t)) {
+        localStorage.setItem("lahjati_ban", "1");
+        isBanned = true;
+        alert("تحذير أمني: تم حظرك تلقائياً لمحاولة إرسال محتوى محظور.");
+        return "";
+    }
+    return t.replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/'/g, "&#39;").replace(/"/g, "&quot;").trim();
 }
 
 const uiTranslations = {
-    ar: { addFriend: "أضف صديقاً (@username)...", addBtn: "+ إضافة", publicRoom: "الغرفة العامة", placeholder: "اكتب رسالتك هنا...", sendBtn: "إرسال وترجمة", marketHeader: "+ أضف منتجاً للبيع بالـ Pi", prodTitle: "اسم المنتج أو الخدمة", prodPrice: "السعر بالـ Pi (مثال: 10 Pi)", prodContact: "ايميلك أو صفحتك للتواصل", addProdBtn: "نشر المنتج في السوق", newsTitle1: "أخبار مجتمع Pi", newsBody1: "تابع آخر تحديثات الشبكة المفتوحة وتطبيقات النظام البيئي.", newsTitle2: "تنبيه أمني", newsBody2: "لا تشارك عبارة المرور المكونة من 24 كلمة مع أي شخص.", navChat: "الدردشة", navMarket: "السوق", navNews: "أخبار Pi" },
-    en: { addFriend: "Add friend (@username)...", addBtn: "+ Add", publicRoom: "Public Room", placeholder: "Type your message here...", sendBtn: "Send & Translate", marketHeader: "+ List a product for Pi", prodTitle: "Product or service name", prodPrice: "Price in Pi (e.g. 10 Pi)", prodContact: "Your email or contact page", addProdBtn: "Publish to Market", newsTitle1: "Pi Community News", newsBody1: "Follow the latest Open Network updates and Ecosystem apps.", newsTitle2: "Security Alert", newsBody2: "Never share your 24-word Passphrase with anyone.", navChat: "Chat", navMarket: "Market", navNews: "Pi News" },
-    hi: { addFriend: "मित्र जोड़ें (@username)...", addBtn: "+ जोड़ें", publicRoom: "सार्वजनिक कक्ष", placeholder: "यहाँ अपना संदेश लिखें...", sendBtn: "भेजें और अनुवाद करें", marketHeader: "+ Pi के लिए उत्पाद जोड़ें", prodTitle: "उत्पाद या सेवा का नाम", prodPrice: "Pi में कीमत (जैसे 10 Pi)", prodContact: "संपर्क ईमेल या पेज", addProdBtn: "बाज़ार में प्रकाशित करें", newsTitle1: "Pi समुदाय समाचार", newsBody1: "नवीनतम ओपन नेटवर्क अपडेट और ऐप्स का पालन करें।", newsTitle2: "सुरक्षा चेतावनी", newsBody2: "अपना 24-शब्दों का पासफ़्रेज़ किसी के साथ साझा न करें।", navChat: "चैट", navMarket: "बाज़ार", navNews: "Pi समाचार" },
-    zh: { addFriend: "添加好友 (@username)...", addBtn: "+ 添加", publicRoom: "公共聊天室", placeholder: "在此输入您的消息...", sendBtn: "发送并翻译", marketHeader: "+ 发布 Pi 商品", prodTitle: "商品或服务名称", prodPrice: "Pi 价格 (例如: 10 Pi)", prodContact: "您的邮箱或联系主页", addProdBtn: "发布到市场", newsTitle1: "Pi 社区新闻", newsBody1: "关注最新的开放网络更新和生态系统应用。", newsTitle2: "安全提示", newsBody2: "切勿与任何人分享您的 24 个单词助记词。", navChat: "聊天", navMarket: "市场", navNews: "Pi 新闻" },
-    vi: { addFriend: "Thêm bạn (@username)...", addBtn: "+ Thêm", publicRoom: "Phòng chung", placeholder: "Nhập tin nhắn của bạn...", sendBtn: "Gửi & Dịch", marketHeader: "+ Đăng sản phẩm bán bằng Pi", prodTitle: "Tên sản phẩm hoặc dịch vụ", prodPrice: "Giá bằng Pi (VD: 10 Pi)", prodContact: "Email hoặc trang liên hệ", addProdBtn: "Đăng lên Chợ", newsTitle1: "Tin tức Cộng đồng Pi", newsBody1: "Cập nhật mới nhất về Mạng Mở và hệ sinh thái Pi.", newsTitle2: "Cảnh báo bảo mật", newsBody2: "Không bao giờ chia sẻ cụm mật khẩu 24 từ cho bất kỳ ai.", navChat: "Trò chuyện", navMarket: "Chợ Pi", navNews: "Tin Pi" },
-    ko: { addFriend: "친구 추가 (@username)...", addBtn: "+ 추가", publicRoom: "공개 채팅방", placeholder: "메시지를 입력하세요...", sendBtn: "전송 및 번역", marketHeader: "+ Pi 상품 등록", prodTitle: "상품 또는 서비스 이름", prodPrice: "Pi 가격 (예: 10 Pi)", prodContact: "이메일 또는 연락처", addProdBtn: "마켓에 게시", newsTitle1: "Pi 커뮤니티 뉴스", newsBody1: "최신 오픈 네트워크 및 생태계 앱 소식을 확인하세요.", newsTitle2: "보안 경고", newsBody2: "24개 단어 비밀구절을 절대 타인과 공유하지 마세요.", navChat: "채팅", navMarket: "마켓", navNews: "Pi 뉴스" },
-    es: { addFriend: "Añadir amigo (@username)...", addBtn: "+ Añadir", publicRoom: "Sala Pública", placeholder: "Escribe tu mensaje aquí...", sendBtn: "Enviar y Traducir", marketHeader: "+ Publicar producto por Pi", prodTitle: "Nombre del producto o servicio", prodPrice: "Precio en Pi (ej. 10 Pi)", prodContact: "Tu correo o página de contacto", addProdBtn: "Publicar en Mercado", newsTitle1: "Noticias Comunidad Pi", newsBody1: "Sigue las últimas novedades de la Red Abierta.", newsTitle2: "Alerta de Seguridad", newsBody2: "Nunca compartas tu frase de contraseña de 24 palabras.", navChat: "Chat", navMarket: "Mercado", navNews: "Noticias Pi" },
-    fr: { addFriend: "Ajouter un ami (@username)...", addBtn: "+ Ajouter", publicRoom: "Salon Public", placeholder: "Écrivez votre message ici...", sendBtn: "Envoyer et Traduire", marketHeader: "+ Vendre un produit en Pi", prodTitle: "Nom du produit ou service", prodPrice: "Prix en Pi (ex: 10 Pi)", prodContact: "Votre email ou page de contact", addProdBtn: "Publier sur le Marché", newsTitle1: "Actualités Pi", newsBody1: "Suivez les dernières mises à jour du réseau ouvert.", newsTitle2: "Alerte Sécurité", newsBody2: "Ne partagez jamais votre phrase secrète de 24 mots.", navChat: "Discussion", navMarket: "Marché", navNews: "Actus Pi" },
-    tr: { addFriend: "Arkadaş ekle (@username)...", addBtn: "+ Ekle", publicRoom: "Genel Oda", placeholder: "Mesajınızı buraya yazın...", sendBtn: "Gönder ve Çevir", marketHeader: "+ Pi ile Ürün Ekle", prodTitle: "Ürün veya hizmet adı", prodPrice: "Pi Fiyatı (örn. 10 Pi)", prodContact: "E-posta veya iletişim sayfanız", addProdBtn: "Pazarda Yayınla", newsTitle1: "Pi Topluluk Haberleri", newsBody1: "En son Açık Ağ güncellemelerini takip edin.", newsTitle2: "Güvenlik Uyarısı", newsBody2: "24 kelimelik gizli cümlenizi kimseyle paylaşmayın.", navChat: "Sohbet", navMarket: "Pazar", navNews: "Pi Haberleri" }
+    ar: { countLbl: "الرواد النشطون:", addFriend: "دردشة خاصة مع (@username)...", addBtn: "+ خاص", publicRoom: "الغرفة العامة", placeholder: "اكتب أو تحدث بالمايك...", sendBtn: "إرسال وترجمة", marketHeader: "+ أضف منتجاً للبيع بالـ Pi", prodTitle: "اسم المنتج أو الخدمة", prodPrice: "السعر بالـ Pi (مثال: 10 Pi)", prodContact: "حسابك أو وسيلة التواصل", addProdBtn: "نشر في السوق", navChat: "الدردشة", navMarket: "السوق", navNews: "أخبار Pi" },
+    en: { countLbl: "Active Pioneers:", addFriend: "Private chat (@username)...", addBtn: "+ Private", publicRoom: "Public Room", placeholder: "Type or speak with mic...", sendBtn: "Send & Translate", marketHeader: "+ List product for Pi", prodTitle: "Product or service name", prodPrice: "Price in Pi (e.g. 10 Pi)", prodContact: "Your contact info", addProdBtn: "Publish to Market", navChat: "Chat", navMarket: "Market", navNews: "Pi News" },
+    hi: { countLbl: "सक्रिय पायनियर्स:", addFriend: "निजी चैट (@username)...", addBtn: "+ निजी", publicRoom: "सार्वजनिक कक्ष", placeholder: "लिखें या माइक से बोलें...", sendBtn: "भेजें और अनुवाद करें", marketHeader: "+ Pi उत्पाद जोड़ें", prodTitle: "उत्पाद का नाम", prodPrice: "Pi कीमत", prodContact: "संपर्क जानकारी", addProdBtn: "बाज़ार में डालें", navChat: "चैट", navMarket: "बाज़ार", navNews: "Pi समाचार" },
+    zh: { countLbl: "活跃先锋:", addFriend: "私聊 (@username)...", addBtn: "+ 私聊", publicRoom: "公共聊天室", placeholder: "输入或使用麦克风...", sendBtn: "发送并翻译", marketHeader: "+ 发布 Pi 商品", prodTitle: "商品名称", prodPrice: "Pi 价格", prodContact: "联系方式", addProdBtn: "发布到市场", navChat: "聊天", navMarket: "市场", navNews: "Pi 新闻" },
+    vi: { countLbl: "Pioneers hoạt động:", addFriend: "Chat riêng (@username)...", addBtn: "+ Riêng", publicRoom: "Phòng chung", placeholder: "Nhập hoặc nói...", sendBtn: "Gửi & Dịch", marketHeader: "+ Đăng sản phẩm Pi", prodTitle: "Tên sản phẩm", prodPrice: "Giá Pi", prodContact: "Liên hệ", addProdBtn: "Đăng lên Chợ", navChat: "Trò chuyện", navMarket: "Chợ Pi", navNews: "Tin Pi" },
+    ko: { countLbl: "활성 파이오니어:", addFriend: "개인 채팅 (@username)...", addBtn: "+ 개인", publicRoom: "공개 채팅방", placeholder: "입력 또는 마이크...", sendBtn: "전송 및 번역", marketHeader: "+ Pi 상품 등록", prodTitle: "상품명", prodPrice: "Pi 가격", prodContact: "연락처", addProdBtn: "마켓 게시", navChat: "채팅", navMarket: "마켓", navNews: "Pi 뉴스" },
+    es: { countLbl: "Pioneers activos:", addFriend: "Chat privado (@username)...", addBtn: "+ Privado", publicRoom: "Sala Pública", placeholder: "Escribe o habla...", sendBtn: "Enviar y Traducir", marketHeader: "+ Vender por Pi", prodTitle: "Producto o servicio", prodPrice: "Precio en Pi", prodContact: "Contacto", addProdBtn: "Publicar", navChat: "Chat", navMarket: "Mercado", navNews: "Noticias" },
+    fr: { countLbl: "Pioneers actifs:", addFriend: "Chat privé (@username)...", addBtn: "+ Privé", publicRoom: "Salon Public", placeholder: "Écrivez ou parlez...", sendBtn: "Envoyer et Traduire", marketHeader: "+ Vendre en Pi", prodTitle: "Produit ou service", prodPrice: "Prix en Pi", prodContact: "Contact", addProdBtn: "Publier", navChat: "Discussion", navMarket: "Marché", navNews: "Actus" },
+    tr: { countLbl: "Aktif Pioneer'lar:", addFriend: "Özel sohbet (@username)...", addBtn: "+ Özel", publicRoom: "Genel Oda", placeholder: "Yazın veya konuşun...", sendBtn: "Gönder ve Çevir", marketHeader: "+ Pi Ürünü Ekle", prodTitle: "Ürün adı", prodPrice: "Pi Fiyatı", prodContact: "İletişim", addProdBtn: "Yayınla", navChat: "Sohbet", navMarket: "Pazar", navNews: "Haberler" }
 };
 
 function changeUILang(lang) {
     const t = uiTranslations[lang] || uiTranslations.en;
     document.getElementById("htmlRoot").dir = lang === "ar" ? "rtl" : "ltr";
+    document.getElementById("pioneerCountLabel").textContent = t.countLbl;
     document.getElementById("newFriendInput").placeholder = t.addFriend;
     document.getElementById("addFriendBtn").textContent = t.addBtn;
     document.getElementById("publicRoomChip").textContent = t.publicRoom;
@@ -198,59 +194,101 @@ function changeUILang(lang) {
     document.getElementById("prodPrice").placeholder = t.prodPrice;
     document.getElementById("prodContact").placeholder = t.prodContact;
     document.getElementById("addProdBtn").textContent = t.addProdBtn;
-    document.getElementById("newsTitle1").textContent = t.newsTitle1;
-    document.getElementById("newsBody1").textContent = t.newsBody1;
-    document.getElementById("newsTitle2").textContent = t.newsTitle2;
-    document.getElementById("newsBody2").textContent = t.newsBody2;
     document.getElementById("navChat").textContent = t.navChat;
     document.getElementById("navMarket").textContent = t.navMarket;
     document.getElementById("navNews").textContent = t.navNews;
 }
-
-const browserLang = (navigator.language || "ar").slice(0, 2);
-if (uiTranslations[browserLang]) {
-    document.getElementById("uiLangSelect").value = browserLang;
-    changeUILang(browserLang);
-}
+const bLang = (navigator.language || "ar").slice(0, 2);
+if (uiTranslations[bLang]) { document.getElementById("uiLangSelect").value = bLang; changeUILang(bLang); }
 </script>
 <script>
 function switchTab(tabName, btn) {
-    document.querySelectorAll(".tab-content").forEach(function(el) { el.classList.remove("active"); });
-    document.querySelectorAll(".nav-item").forEach(function(el) { el.classList.remove("active"); });
+    document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+    document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
     document.getElementById("tab-" + tabName).classList.add("active");
     btn.classList.add("active");
     if (tabName === "market") renderMarket();
 }
 
-function selectChat(name, chipEl) {
-    activeChat = name;
-    document.querySelectorAll(".friend-chip").forEach(function(c) { c.classList.remove("active"); });
+function getPrivateRoomId(u1, u2) {
+    const a = u1.toLowerCase().replace(/^@/, "");
+    const b = u2.toLowerCase().replace(/^@/, "");
+    return "priv_" + [a, b].sort().join("_");
+}
+
+function selectPublic(chipEl) {
+    activeRoomId = "public";
+    activeRoomTitle = "الغرفة العامة";
+    document.getElementById("roomTypeBadge").textContent = "غرفة عامة";
+    document.querySelectorAll(".friend-chip").forEach(c => c.classList.remove("active"));
     chipEl.classList.add("active");
+    loadMessages();
+}
+
+function openPrivateChat(friendName, chipEl) {
+    const cleanName = friendName.startsWith("@") ? friendName : "@" + friendName;
+    activeRoomId = getPrivateRoomId(currentPioneer, cleanName);
+    activeRoomTitle = "خاص: " + cleanName;
+    document.getElementById("roomTypeBadge").textContent = "🔒 خاص";
+    document.querySelectorAll(".friend-chip").forEach(c => c.classList.remove("active"));
+    if (chipEl) chipEl.classList.add("active");
     loadMessages();
 }
 
 document.getElementById("addFriendBtn").onclick = function() {
     const val = cleanStr(document.getElementById("newFriendInput").value);
     if (!val) return;
-    const chip = document.createElement("div");
-    chip.className = "friend-chip";
-    chip.textContent = val;
-    chip.onclick = function() { selectChat(val, chip); };
-    document.getElementById("friendsList").appendChild(chip);
+    const friendTag = val.startsWith("@") ? val : "@" + val;
+    addFriendChip(friendTag, true);
     document.getElementById("newFriendInput").value = "";
-    selectChat(val, chip);
 };
 
-async function translateNow(text) {
+function addFriendChip(friendTag, autoSelect) {
+    const list = document.getElementById("friendsList");
+    let existing = Array.from(list.children).find(el => el.dataset.user === friendTag);
+    if (!existing) {
+        existing = document.createElement("div");
+        existing.className = "friend-chip";
+        existing.dataset.user = friendTag;
+        existing.textContent = "🔒 " + friendTag;
+        existing.onclick = function() { openPrivateChat(friendTag, existing); };
+        list.appendChild(existing);
+    }
+    if (autoSelect) openPrivateChat(friendTag, existing);
+}
+
+function speakText(txt, langCode) {
+    if (!window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(txt);
+    u.lang = langCode || document.getElementById("targetLang").value;
+    window.speechSynthesis.speak(u);
+}
+
+function copyText(txt, btn) {
+    navigator.clipboard.writeText(txt);
+    const old = btn.textContent;
+    btn.textContent = "✓";
+    setTimeout(() => btn.textContent = old, 1200);
+}
+
+async function reportItem(path, id) {
+    await fetch(DB_URL + path + "/" + id + "/reports/" + currentPioneer.replace(/[^a-zA-Z0-9]/g, "") + ".json", { method: "PUT", body: "true" });
+    alert("تم استلام بلاغك للمراجعة.");
+    loadMessages();
+}
+</script>
+<script>
+async function translateNow(text, customTarget) {
     const manualSrc = document.getElementById("sourceLang").value;
-    const tgt = document.getElementById("targetLang").value;
-    if (manualSrc === tgt) return text;
+    const tgt = customTarget || document.getElementById("targetLang").value;
+    if (manualSrc === tgt && !customTarget) return text;
     const gUrl = atob("aHR0cHM6Ly90cmFuc2xhdGUuZ29vZ2xlYXBpcy5jb20vdHJhbnNsYXRlX2Evc2luZ2xlP2NsaWVudD1ndHgmc2w9");
     const mUrl = atob("aHR0cHM6Ly9hcGkubXltZW1vcnkudHJhbnNsYXRlZC5uZXQvZ2V0P3E9");
     try {
         const res = await fetch(gUrl + "auto&tl=" + tgt + "&dt=t&q=" + encodeURIComponent(text));
         const data = await res.json();
-        return data[0].map(function(i) { return i[0]; }).join("");
+        return data[0].map(i => i[0]).join("");
     } catch (e) {
         const fbSrc = manualSrc === "zh-CN" ? "zh" : manualSrc;
         const fbTgt = tgt === "zh-CN" ? "zh" : tgt;
@@ -260,7 +298,6 @@ async function translateNow(text) {
     }
 }
 
-
 document.getElementById("sendBtn").onclick = async function() {
     const input = document.getElementById("inputText");
     const status = document.getElementById("statusText");
@@ -268,18 +305,17 @@ document.getElementById("sendBtn").onclick = async function() {
     if (!text || Date.now() - lastSend < 1500) return;
     lastSend = Date.now();
     status.textContent = "...";
+    const tgtLang = document.getElementById("targetLang").value;
     try {
         const trans = await translateNow(text);
         await fetch(DB_URL + "messages.json", {
             method: "POST",
-            body: JSON.stringify({ sender: currentPioneer, chat: activeChat, original: text, translated: trans, time: Date.now() })
+            body: JSON.stringify({ sender: currentPioneer, room: activeRoomId, original: text, translated: trans, tLang: tgtLang, time: Date.now() })
         });
         input.value = "";
         status.textContent = "OK";
         loadMessages();
-    } catch (e) {
-        status.textContent = "Error";
-    }
+    } catch (e) { status.textContent = "Error"; }
 };
 
 async function loadMessages() {
@@ -287,16 +323,31 @@ async function loadMessages() {
         const res = await fetch(DB_URL + "messages.json");
         const data = await res.json();
         const box = document.getElementById("chatBox");
-        box.innerHTML = '<div class="msg system"><b>' + activeChat + '</b></div>';
+        box.innerHTML = '<div class="msg system"><b>' + activeRoomTitle + '</b></div>';
         if (!data) return;
-        Object.values(data).filter(function(m) { return m.chat === activeChat; }).slice(-35).forEach(function(m) {
+        const myClean = currentPioneer.toLowerCase().replace(/^@/, "");
+        Object.entries(data).forEach(([id, m]) => {
+            if (m.room && m.room.startsWith("priv_") && m.room.includes(myClean) && m.sender !== currentPioneer) {
+                addFriendChip(m.sender, false);
+            }
+        });
+        Object.entries(data).filter(([id, m]) => (m.room || "public") === activeRoomId && (!m.reports || Object.keys(m.reports).length < 3)).slice(-35).forEach(([id, m]) => {
             const isMe = m.sender === currentPioneer;
-            box.innerHTML += '<div class="msg ' + (isMe ? 'me' : 'other') + '"><div style="font-size:0.72rem;opacity:0.8;">' + m.sender + '</div><div>' + m.original + '</div><div class="msg-trans">' + m.translated + '</div></div>';
+            const safeT = (m.translated || "").replace(/'/g, "\\'");
+            box.innerHTML += '<div class="msg ' + (isMe ? 'me' : 'other') + '">' +
+                '<div style="font-size:0.72rem;opacity:0.8;">' + m.sender + '</div>' +
+                '<div>' + m.original + '</div>' +
+                '<div class="msg-trans">' + m.translated + '</div>' +
+                '<div class="msg-tools">' +
+                '<button class="mini-btn" onclick="speakText(\'' + safeT + '\',\'' + (m.tLang || 'en') + '\')">🔊</button>' +
+                '<button class="mini-btn" onclick="copyText(\'' + safeT + '\', this)">📋</button>' +
+                (!isMe ? '<button class="mini-btn" onclick="reportItem(\'messages\',\'' + id + '\')">🚩</button>' : '') +
+                '</div></div>';
         });
         box.scrollTop = box.scrollHeight;
     } catch (e) {}
 }
-setInterval(loadMessages, 3500);
+setInterval(loadMessages, 4000);
 loadMessages();
 
 const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -306,14 +357,18 @@ if (SpeechRec) {
         const sLang = document.getElementById("sourceLang").value;
         rec.lang = sLang === "ar" ? "ar-SA" : (sLang === "en" ? "en-US" : sLang);
         rec.start();
-        document.getElementById("statusText").textContent = "Listening...";
+        document.getElementById("statusText").textContent = "🎤 Listening...";
     };
-    rec.onresult = function(e) {
-        document.getElementById("inputText").value = e.results[0][0].transcript;
+    rec.onresult = async function(e) {
+        const spoken = e.results[0][0].transcript;
+        document.getElementById("inputText").value = spoken;
         document.getElementById("statusText").textContent = "OK";
+        const autoTrans = await translateNow(spoken);
+        speakText(autoTrans, document.getElementById("targetLang").value);
     };
 }
-
+</script>
+<script>
 document.getElementById("addProdBtn").onclick = async function() {
     const title = cleanStr(document.getElementById("prodTitle").value);
     const price = cleanStr(document.getElementById("prodPrice").value);
@@ -330,6 +385,13 @@ document.getElementById("addProdBtn").onclick = async function() {
     renderMarket();
 };
 
+async function translateAd(btn, txt) {
+    btn.textContent = "...";
+    const res = await translateNow(txt, document.getElementById("uiLangSelect").value);
+    btn.parentElement.querySelector(".ad-trans").textContent = res;
+    btn.remove();
+}
+
 async function renderMarket() {
     const list = document.getElementById("marketList");
     try {
@@ -337,12 +399,51 @@ async function renderMarket() {
         const data = await res.json();
         list.innerHTML = "";
         if (!data) return;
-        Object.values(data).reverse().forEach(function(p) {
-            list.innerHTML += '<div class="card"><h3>' + p.title + ' - <span style="color:#d97706;">' + p.price + '</span></h3><p style="font-size:0.78rem;color:#64748b;">' + (p.seller || 'Pioneer') + '</p><div class="contact-tag">' + p.contact + '</div></div>';
+        Object.entries(data).reverse().filter(([id, p]) => !p.reports || Object.keys(p.reports).length < 3).forEach(([id, p]) => {
+            list.innerHTML += '<div class="card"><h3>' + p.title + ' - <span style="color:#d97706;">' + p.price + '</span></h3>' +
+                '<div class="ad-trans" style="color:var(--pi-purple);font-size:0.85rem;margin-bottom:4px;"></div>' +
+                '<p style="font-size:0.78rem;color:#64748b;margin:0;">' + (p.seller || 'Pioneer') + '</p>' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">' +
+                '<span class="contact-tag">' + p.contact + '</span>' +
+                '<div><button class="mini-btn" onclick="translateAd(this,\'' + p.title.replace(/'/g, "\\'") + '\')">🌐 ترجم</button> ' +
+                '<button class="mini-btn" onclick="reportItem(\'market\',\'' + id + '\')">🚩</button></div></div></div>';
         });
     } catch (e) {}
 }
 renderMarket();
+
+async function registerPioneerAndStats(username) {
+    const cleanUser = username.replace(/[^a-zA-Z0-9_]/g, "");
+    if (cleanUser) {
+        await fetch(DB_URL + "pioneers/" + cleanUser + ".json", { method: "PUT", body: JSON.stringify({ lastSeen: Date.now() }) });
+    }
+    const res = await fetch(DB_URL + "pioneers.json");
+    const data = await res.json();
+    document.getElementById("pioneerCount").textContent = data ? Object.keys(data).length : 1;
+}
+
+function setStars(n) {
+    selectedStars = n;
+    document.getElementById("starBox").style.opacity = "0.9";
+}
+
+async function submitSurvey() {
+    const note = cleanStr(document.getElementById("surveyNote").value);
+    await fetch(DB_URL + "surveys.json", {
+        method: "POST",
+        body: JSON.stringify({ user: currentPioneer, stars: selectedStars, note: note, time: Date.now() })
+    });
+    document.getElementById("surveyModal").style.display = "none";
+    alert("شكراً لتقييمك!");
+}
+
+let visits = parseInt(localStorage.getItem("lahjati_visits") || "0") + 1;
+localStorage.setItem("lahjati_visits", visits);
+if (visits % 20 === 0) {
+    setTimeout(() => { document.getElementById("surveyModal").style.display = "flex"; }, 2000);
+}
+
+if (isBanned) document.getElementById("sendBtn").disabled = true;
 
 const s = document.createElement("script");
 s.src = atob("aHR0cHM6Ly9zZGsubWluZXBpLmNvbS9waS1zZGsuanM=");
@@ -353,7 +454,8 @@ s.onload = async function() {
             const auth = await window.Pi.authenticate(['username'], function() {});
             currentPioneer = "@" + auth.user.username;
             document.getElementById("userStatus").textContent = currentPioneer;
-        } catch (e) {}
+            registerPioneerAndStats(auth.user.username);
+        } catch (e) { registerPioneerAndStats(""); }
     }
 };
 document.head.appendChild(s);
