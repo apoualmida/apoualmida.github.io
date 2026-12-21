@@ -136,11 +136,6 @@
             <button id="sendBtn" class="btn-primary">إرسال وترجمة</button>
             <button id="micBtn" class="btn-mic">MIC</button>
         </div>
-        let lastSend = 0;
-function cleanStr(t) {
-    if (!t || !t.trim() || t.length > 500) return "";
-    return t.replace(/</g, "&lt;").replace(/>/g, "&gt;").trim();
-}
     </div>
 
     <div id="tab-market" class="tab-content">
@@ -171,6 +166,12 @@ function cleanStr(t) {
 const DB_URL = atob("aHR0cHM6Ly9sYWhqYXRpLXBpLWRlZmF1bHQtcnRkYi5maXJlYmFzZWlvLmNvbS8=");
 let currentPioneer = "Pioneer";
 let activeChat = "الغرفة العامة";
+let lastSend = 0;
+
+function cleanStr(t) {
+    if (!t || !t.trim() || t.length > 500) return "";
+    return t.replace(/</g, "&lt;").replace(/>/g, "&gt;").trim();
+}
 
 const uiTranslations = {
     ar: { addFriend: "أضف صديقاً (@username)...", addBtn: "+ إضافة", publicRoom: "الغرفة العامة", placeholder: "اكتب رسالتك هنا...", sendBtn: "إرسال وترجمة", marketHeader: "+ أضف منتجاً للبيع بالـ Pi", prodTitle: "اسم المنتج أو الخدمة", prodPrice: "السعر بالـ Pi (مثال: 10 Pi)", prodContact: "ايميلك أو صفحتك للتواصل", addProdBtn: "نشر المنتج في السوق", newsTitle1: "أخبار مجتمع Pi", newsBody1: "تابع آخر تحديثات الشبكة المفتوحة وتطبيقات النظام البيئي.", newsTitle2: "تنبيه أمني", newsBody2: "لا تشارك عبارة المرور المكونة من 24 كلمة مع أي شخص.", navChat: "الدردشة", navMarket: "السوق", navNews: "أخبار Pi" },
@@ -229,7 +230,7 @@ function selectChat(name, chipEl) {
 }
 
 document.getElementById("addFriendBtn").onclick = function() {
-    const val = document.getElementById("newFriendInput").value.trim();
+    const val = cleanStr(document.getElementById("newFriendInput").value);
     if (!val) return;
     const chip = document.createElement("div");
     chip.className = "friend-chip";
@@ -262,8 +263,9 @@ async function translateNow(text) {
 document.getElementById("sendBtn").onclick = async function() {
     const input = document.getElementById("inputText");
     const status = document.getElementById("statusText");
-    const text = input.value.trim();
-    if (!text) return;
+    const text = cleanStr(input.value);
+    if (!text || Date.now() - lastSend < 1500) return;
+    lastSend = Date.now();
     status.textContent = "...";
     try {
         const trans = await translateNow(text);
@@ -312,10 +314,11 @@ if (SpeechRec) {
 }
 
 document.getElementById("addProdBtn").onclick = async function() {
-    const title = document.getElementById("prodTitle").value.trim();
-    const price = document.getElementById("prodPrice").value.trim();
-    const contact = document.getElementById("prodContact").value.trim();
-    if (!title || !price || !contact) return;
+    const title = cleanStr(document.getElementById("prodTitle").value);
+    const price = cleanStr(document.getElementById("prodPrice").value);
+    const contact = cleanStr(document.getElementById("prodContact").value);
+    if (!title || !price || !contact || Date.now() - lastSend < 2000) return;
+    lastSend = Date.now();
     await fetch(DB_URL + "market.json", {
         method: "POST",
         body: JSON.stringify({ title: title, price: price, contact: contact, seller: currentPioneer })
