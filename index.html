@@ -458,7 +458,7 @@ s.onload = async function() {
 };
 document.head.appendChild(s);
 </script>
-<!-- بداية نظام Pi DataLab الكامل (جمع البيانات + التصويت بالإجماع) -->
+<!-- بداية نظام Pi DataLab المتكامل -->
 <div class="modal-bg" id="datalabModal">
     <div class="modal-box" style="text-align: right;">
         <h3 style="color:var(--pi-purple);margin:0 0 6px;text-align:center;">🧠 مساهمة Pi DataLab</h3>
@@ -477,7 +477,6 @@ document.head.appendChild(s);
 </div>
 
 <script>
-// 1. حقن تبويب "تدريب AI" في الشريط السفلي وصفحته تلقائياً دون تعديل الهيكل الأصلي
 (function initDataLabTab() {
     const nav = document.querySelector(".bottom-nav");
     const shell = document.querySelector(".app-shell");
@@ -495,29 +494,51 @@ document.head.appendChild(s);
         const tabDiv = document.createElement("div");
         tabDiv.id = "tab-datalab";
         tabDiv.className = "tab-content";
-        tabDiv.innerHTML = `
-            <div class="card" style="background:#efeaf7;border-color:#d8ccf0;">
-                <h3 style="margin:0 0 4px;">🧠 مختبر تدريب اللهجات (Pi DataLab)</h3>
-                <p style="font-size:0.78rem;color:#475569;margin:0;">ساعد في تدقيق ترجمات الرواد؛ التصحيحات التي تحصل على 3 تأكيدات تُعتمد لتدريب الذكاء الاصطناعي.</p>
-            </div>
-            <div id="datalabList" style="display:flex;flex-direction:column;gap:8px;">
-                <div class="status">جاري تحميل المساهمات...</div>
-            </div>
-        `;
+        tabDiv.innerHTML = '<div class="card" style="background:linear-gradient(135deg, #593B8B, #3b2363);color:#fff;border:none;"><div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;color:#FBB03B;font-size:0.95rem;">🏆 لوحة شرف Pi DataLab</h3><span id="myDlPoints" style="background:rgba(255,255,255,0.2);padding:3px 10px;border-radius:12px;font-size:0.78rem;font-weight:bold;">نقاطك: 0</span></div><div id="dlLeaderboard" style="font-size:0.78rem;margin-top:8px;color:#f1f5f9;">جاري حساب الترتيب...</div></div><div class="btn-row" style="margin-top:2px;"><select id="dlLangFilter" onchange="renderDataLabList()" style="font-weight:bold;color:var(--pi-purple);"><option value="all">🌍 عرض جميع اللغات واللهجات</option><option value="ar">العربية (Arabic)</option><option value="en">الإنجليزية (English)</option><option value="tr">التركية (Türkçe)</option><option value="fr">الفرنسية (Français)</option><option value="es">الإسبانية (Español)</option><option value="hi">الهندية (हिन्दी)</option></select></div><div id="datalabList" style="display:flex;flex-direction:column;gap:8px;"><div class="status">جاري التحميل...</div></div>';
         shell.insertBefore(tabDiv, nav);
     }
 })();
 
-// 2. مراقب رسائل الدردشة لإضافة زر القلم (✏️) تلقائياً
+let verifiedDict = {};
+async function syncVerifiedDictionary() {
+    try {
+        const res = await fetch(DB_URL + "datalab_contributions.json");
+        const data = await res.json();
+        if (!data) return;
+        const freshDict = {};
+        Object.values(data).forEach(item => {
+            const upVotes = item.upvotes ? Object.keys(item.upvotes).length : 0;
+            if (upVotes >= 3 && item.original && item.human_correction) {
+                const key = item.original.trim().toLowerCase() + "_" + (item.target_lang || "en");
+                freshDict[key] = item.human_correction;
+            }
+        });
+        verifiedDict = freshDict;
+    } catch (e) {}
+}
+syncVerifiedDictionary();
+setInterval(syncVerifiedDictionary, 15000);
+
+if (typeof translateNow === "function") {
+    const originalTranslateNow = translateNow;
+    translateNow = async function(text, customTarget) {
+        const tgt = customTarget || document.getElementById("targetLang").value;
+        const lookupKey = (text || "").trim().toLowerCase() + "_" + tgt;
+        if (verifiedDict[lookupKey]) {
+            return verifiedDict[lookupKey] + " 🧠";
+        }
+        return await originalTranslateNow(text, customTarget);
+    };
+}
 let dlActiveData = {};
 const chatObserver = new MutationObserver(() => {
     document.querySelectorAll("#chatBox .msg").forEach(msgEl => {
         const tools = msgEl.querySelector(".msg-tools");
         if (tools && !tools.querySelector(".dl-btn")) {
             const divs = msgEl.querySelectorAll(":scope > div");
-            const origText = divs[1] ? divs[1].textContent.trim() : "";
+            const origText = divs.item(1) ? divs.item(1).textContent.trim() : "";
             const transEl = msgEl.querySelector(".msg-trans");
-            const transText = transEl ? transEl.textContent.trim() : "";
+            const transText = transEl ? transEl.textContent.replace(" 🧠", "").trim() : "";
             if (origText && transText) {
                 const btn = document.createElement("button");
                 btn.className = "mini-btn dl-btn";
@@ -543,23 +564,16 @@ const chatObserver = new MutationObserver(() => {
 });
 
 const targetChatBox = document.getElementById("chatBox");
-if (targetChatBox) {
-    chatObserver.observe(targetChatBox, { childList: true });
-}
+if (targetChatBox) chatObserver.observe(targetChatBox, { childList: true });
 
-// 3. إرسال تصحيح جديد إلى Firebase
 let dlSending = false;
 async function submitDataLabCorrection() {
     if (dlSending) return;
     const improved = cleanStr(document.getElementById("dlImprovedText").value);
-    if (!improved) { 
-        alert("يرجى كتابة الترجمة الصحيحة أولاً."); 
-        return; 
-    }
+    if (!improved) { alert("يرجى كتابة الترجمة الصحيحة أولاً."); return; }
     const submitBtn = document.querySelector("#datalabModal .btn-primary");
     dlSending = true;
     if (submitBtn) submitBtn.textContent = "جاري الحفظ...";
-    
     try {
         const res = await fetch(DB_URL + "datalab_contributions.json", {
             method: "POST",
@@ -573,9 +587,9 @@ async function submitDataLabCorrection() {
                 timestamp: Date.now()
             })
         });
-        if (!res.ok) throw new Error("Network error");
+        if (!res.ok) throw new Error("Error");
         document.getElementById("datalabModal").style.display = "none";
-        alert("شكراً لمساهمتك! تم نشر تصحيحك ليراجعه الرواد في تبويب تدريب AI.");
+        alert("شكراً لمساهمتك! حصلت على +5 نقاط، وتم نشر تصحيحك للمراجعة.");
     } catch (e) {
         alert("تعذر الاتصال بقاعدة البيانات حالياً، حاول مرة أخرى.");
     } finally {
@@ -583,12 +597,11 @@ async function submitDataLabCorrection() {
         if (submitBtn) submitBtn.textContent = "إرسال للتدريب";
     }
 }
-
-// 4. عرض المساهمات في تبويب "تدريب AI" وإتاحة التصويت بالإجماع
 async function renderDataLabList() {
     const list = document.getElementById("datalabList");
+    const filterVal = document.getElementById("dlLangFilter") ? document.getElementById("dlLangFilter").value : "all";
     if (!list) return;
-    list.innerHTML = '<div class="status">جاري تحميل المساهمات...</div>';
+    list.innerHTML = '<div class="status">جاري تحميل المساهمات وحساب النقاط...</div>';
     try {
         const res = await fetch(DB_URL + "datalab_contributions.json");
         const data = await res.json();
@@ -597,8 +610,38 @@ async function renderDataLabList() {
             list.innerHTML = '<div class="status">لا توجد مساهمات بعد. اضغط على ✏️ في الدردشة لإضافة أول تصحيح!</div>';
             return;
         }
+
+        const scores = {};
         const voterKey = currentPioneer.replace(/[^a-zA-Z0-9]/g, "");
-        Object.entries(data).reverse().slice(0, 30).forEach(([id, item]) => {
+        Object.values(data).forEach(item => {
+            const authorClean = (item.pioneer || "Pioneer").replace(/[^a-zA-Z0-9_]/g, "");
+            scores[authorClean] = (scores[authorClean] || 0) + 5;
+            if (item.upvotes) Object.keys(item.upvotes).forEach(v => { scores[v] = (scores[v] || 0) + 1; });
+            if (item.downvotes) Object.keys(item.downvotes).forEach(v => { scores[v] = (scores[v] || 0) + 1; });
+        });
+
+        const myScore = scores[voterKey] || 0;
+        const myPtsEl = document.getElementById("myDlPoints");
+        if (myPtsEl) myPtsEl.textContent = "نقاطك: " + myScore + " ⭐";
+
+        const top3 = Object.entries(scores).sort((a, b) => b.at(1) - a.at(1)).slice(0, 3);
+        const lbEl = document.getElementById("dlLeaderboard");
+        if (lbEl && top3.length > 0) {
+            const medals = ["🥇", "🥈", "🥉"];
+            lbEl.innerHTML = top3.map((u, idx) => medals.at(idx) + " <b>@" + u.at(0) + "</b> (" + u.at(1) + ")").join(" &nbsp;|&nbsp; ");
+        }
+
+        const filteredEntries = Object.entries(data).reverse().filter(([id, item]) => {
+            if (filterVal === "all") return true;
+            return item.source_lang === filterVal || item.target_lang === filterVal;
+        });
+
+        if (filteredEntries.length === 0) {
+            list.innerHTML = '<div class="status">لا توجد مساهمات لهذه اللغة حالياً.</div>';
+            return;
+        }
+
+        filteredEntries.slice(0, 30).forEach(([id, item]) => {
             const upVotes = item.upvotes ? Object.keys(item.upvotes).length : 0;
             const downVotes = item.downvotes ? Object.keys(item.downvotes).length : 0;
             const isVerified = upVotes >= 3;
@@ -607,27 +650,7 @@ async function renderDataLabList() {
             const card = document.createElement("div");
             card.className = "card";
             card.style.borderColor = isVerified ? "#22c55e" : "#e2e8f0";
-            card.innerHTML = `
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                    <span style="font-size:0.75rem;color:#64748b;font-weight:bold;">${item.pioneer || 'Pioneer'}</span>
-                    <span style="font-size:0.72rem;padding:2px 8px;border-radius:10px;font-weight:bold;background:${isVerified ? '#dcfce7;color:#166534' : '#fef3c7;color:#92400e'};">
-                        ${isVerified ? '✅ معتمد للتدريب' : '⏳ قيد المراجعة (' + upVotes + '/3)'}
-                    </span>
-                </div>
-                <div style="font-size:0.82rem;color:#475569;margin-bottom:4px;"><b>الأصل:</b> ${item.original}</div>
-                <div style="font-size:0.8rem;color:#94a3b8;text-decoration:line-through;margin-bottom:4px;">الترجمة الآلية: ${item.machine_translation}</div>
-                <div style="font-size:0.9rem;color:var(--pi-purple);font-weight:bold;background:#efeaf7;padding:6px 10px;border-radius:8px;margin-bottom:8px;">
-                    التصحيح المقترح: ${item.human_correction}
-                </div>
-                <div style="display:flex;gap:8px;">
-                    <button class="mini-btn" style="flex:1;padding:6px;background:#dcfce7;color:#166534;font-weight:bold;" ${hasVoted ? 'disabled' : ''} onclick="voteDataLab('${id}', 'up')">
-                        👍 صحيح (${upVotes})
-                    </button>
-                    <button class="mini-btn" style="flex:1;padding:6px;background:#fee2e2;color:#991b1b;font-weight:bold;" ${hasVoted ? 'disabled' : ''} onclick="voteDataLab('${id}', 'down')">
-                        👎 غير دقيق (${downVotes})
-                    </button>
-                </div>
-            `;
+            card.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span style="font-size:0.75rem;color:#64748b;font-weight:bold;">' + (item.pioneer || 'Pioneer') + '</span><span style="font-size:0.72rem;padding:2px 8px;border-radius:10px;font-weight:bold;background:' + (isVerified ? '#dcfce7;color:#166534' : '#fef3c7;color:#92400e') + ';">' + (isVerified ? '✅ معتمد في القاموس' : '⏳ قيد المراجعة (' + upVotes + '/3)') + '</span></div><div style="font-size:0.82rem;color:#475569;margin-bottom:4px;"><b>الأصل:</b> ' + item.original + '</div><div style="font-size:0.8rem;color:#94a3b8;text-decoration:line-through;margin-bottom:4px;">الترجمة الآلية: ' + item.machine_translation + '</div><div style="font-size:0.9rem;color:var(--pi-purple);font-weight:bold;background:#efeaf7;padding:6px 10px;border-radius:8px;margin-bottom:8px;">التصحيح المقترح: ' + item.human_correction + '</div><div style="display:flex;gap:8px;"><button class="mini-btn" style="flex:1;padding:6px;background:#dcfce7;color:#166534;font-weight:bold;" ' + (hasVoted ? 'disabled' : '') + ' onclick="voteDataLab(\'' + id + '\', \'up\', this)">👍 صحيح (' + upVotes + ')</button><button class="mini-btn" style="flex:1;padding:6px;background:#fee2e2;color:#991b1b;font-weight:bold;" ' + (hasVoted ? 'disabled' : '') + ' onclick="voteDataLab(\'' + id + '\', \'down\', this)">👎 غير دقيق (' + downVotes + ')</button></div>';
             list.appendChild(card);
         });
     } catch (e) {
@@ -635,16 +658,13 @@ async function renderDataLabList() {
     }
 }
 
-async function voteDataLab(id, type) {
+async function voteDataLab(id, type, btnEl) {
     const voterKey = currentPioneer.replace(/[^a-zA-Z0-9]/g, "");
     const folder = type === "up" ? "upvotes" : "downvotes";
-    
-    // تعطيل أزرار التصويت في البطاقة فوراً لمنع الضغط المزدوج
-    const cardBtns = event && event.target ? event.target.parentElement.querySelectorAll("button") : [];
-    cardBtns.forEach(b => b.disabled = true);
-
+    if (btnEl && btnEl.parentElement) {
+        btnEl.parentElement.querySelectorAll("button").forEach(b => b.disabled = true);
+    }
     try {
-        // التحقق من قاعدة البيانات أولاً للتأكد أن المستخدم لم يصوت مسبقاً
         const checkRes = await fetch(DB_URL + "datalab_contributions/" + id + ".json");
         const itemData = await checkRes.json();
         if ((itemData.upvotes && itemData.upvotes[voterKey]) || (itemData.downvotes && itemData.downvotes[voterKey])) {
@@ -652,18 +672,20 @@ async function voteDataLab(id, type) {
             renderDataLabList();
             return;
         }
-
         await fetch(DB_URL + "datalab_contributions/" + id + "/" + folder + "/" + voterKey + ".json", {
             method: "PUT",
             body: "true"
         });
+        syncVerifiedDictionary();
         renderDataLabList();
     } catch (e) {
         alert("تعذر تسجيل صوتك حالياً.");
-        cardBtns.forEach(b => b.disabled = false);
+        if (btnEl && btnEl.parentElement) {
+            btnEl.parentElement.querySelectorAll("button").forEach(b => b.disabled = false);
+        }
     }
 }
 </script>
-<!-- نهاية نظام Pi DataLab الكامل -->
+<!-- نهاية نظام Pi DataLab المتكامل -->
 </body>
 </html>
