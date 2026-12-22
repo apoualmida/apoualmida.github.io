@@ -638,7 +638,21 @@ async function renderDataLabList() {
 async function voteDataLab(id, type) {
     const voterKey = currentPioneer.replace(/[^a-zA-Z0-9]/g, "");
     const folder = type === "up" ? "upvotes" : "downvotes";
+    
+    // تعطيل أزرار التصويت في البطاقة فوراً لمنع الضغط المزدوج
+    const cardBtns = event && event.target ? event.target.parentElement.querySelectorAll("button") : [];
+    cardBtns.forEach(b => b.disabled = true);
+
     try {
+        // التحقق من قاعدة البيانات أولاً للتأكد أن المستخدم لم يصوت مسبقاً
+        const checkRes = await fetch(DB_URL + "datalab_contributions/" + id + ".json");
+        const itemData = await checkRes.json();
+        if ((itemData.upvotes && itemData.upvotes[voterKey]) || (itemData.downvotes && itemData.downvotes[voterKey])) {
+            alert("لقد قمت بالتصويت على هذه المساهمة مسبقاً.");
+            renderDataLabList();
+            return;
+        }
+
         await fetch(DB_URL + "datalab_contributions/" + id + "/" + folder + "/" + voterKey + ".json", {
             method: "PUT",
             body: "true"
@@ -646,6 +660,7 @@ async function voteDataLab(id, type) {
         renderDataLabList();
     } catch (e) {
         alert("تعذر تسجيل صوتك حالياً.");
+        cardBtns.forEach(b => b.disabled = false);
     }
 }
 </script>
