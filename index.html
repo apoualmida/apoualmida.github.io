@@ -115,6 +115,16 @@
     <div id="tab-news" class="tab-content">
         <div class="card"><h3 id="newsTitle1">أخبار مجتمع Pi</h3><p id="newsBody1">تابع آخر تحديثات الشبكة المفتوحة وتطبيقات النظام البيئي.</p></div>
         <div class="card"><h3 id="newsTitle2">تنبيه أمني</h3><p id="newsBody2">لا تشارك عبارة المرور المكونة من 24 كلمة مع أي شخص.</p></div>
+            <div class="card" id="quizCard" style="border: 1px solid var(--pi-purple); margin-top: 10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h3 style="color:var(--pi-purple); margin:0;">🎯 تحدي خمّن الكلمة</h3>
+            <span id="quizScore" style="background:var(--pi-purple); color:#fff; padding:2px 8px; border-radius:12px; font-size:0.8rem;">نقاطك: 0</span>
+        </div>
+        <p id="quizQuestion" style="font-size:1rem; font-weight:bold; margin:8px 0;">جاري تحميل الكلمة...</p>
+        <div id="quizOptions" style="display:flex; flex-direction:column; gap:6px;"></div>
+        <p id="quizFeedback" style="font-size:0.85rem; margin-top:8px; font-weight:bold;"></p>
+        <button onclick="loadNextQuiz()" style="margin-top:8px; width:100%; padding:8px; border:none; border-radius:8px; background:#eee; color:#333; font-weight:bold; cursor:pointer;">كلمة أخرى ↻</button>
+    </div>
     </div>
     <nav class="bottom-nav">
         <button class="nav-item active" id="navChat" onclick="switchTab('chat', this)">الدردشة</button>
@@ -685,6 +695,75 @@ async function voteDataLab(id, type, btnEl) {
         }
     }
 }
+    // --- نظام تحدي خمّن الكلمة ---
+const dialectQuizzes = [
+    { word: "شن الجو؟ (ليبي)", options: ["كيف الحال؟", "أين تذهب؟", "كم السعر؟"], answer: 0 },
+    { word: "هلبة (ليبي)", options: ["قليل جداً", "كثير جداً", "بسرعة"], answer: 1 },
+    { word: "برشا (تونسي)", options: ["كثير", "غداً", "جميل"], answer: 0 },
+    { word: "زاف (مغربي/جزائري)", options: ["قليل", "كثير", "صعب"], answer: 1 },
+    { word: "ابشر (خليجي)", options: ["لا أستطيع", "تم / ولا يهمك", "انتظر قليلاً"], answer: 1 },
+    { word: "دلوقتي (مصري)", options: ["بعد قليل", "أمس", "الآن"], answer: 2 },
+    { word: "خاشوقة (عراقي/ليبي)", options: ["ملعقة", "سيارة", "نافذة"], answer: 0 },
+    { word: "طاسة (ليبي)", options: ["قبعة", "كوب ماء", "حذاء"], answer: 1 }
+];
+
+let currentQuizIndex = 0;
+let userQuizScore = parseInt(localStorage.getItem("lahjati_quiz_score") || "0");
+
+function initQuiz() {
+    const scoreEl = document.getElementById("quizScore");
+    if (scoreEl) scoreEl.innerText = "نقاطك: " + userQuizScore;
+    loadNextQuiz();
+}
+
+function loadNextQuiz() {
+    const qEl = document.getElementById("quizQuestion");
+    const optEl = document.getElementById("quizOptions");
+    const fbEl = document.getElementById("quizFeedback");
+    if (!qEl || !optEl) return;
+
+    fbEl.innerText = "";
+    currentQuizIndex = Math.floor(Math.random() * dialectQuizzes.length);
+    const q = dialectQuizzes[currentQuizIndex];
+
+    qEl.innerText = 'ما معنى كلمة: "' + q.word + '" ؟';
+    optEl.innerHTML = "";
+
+    q.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.innerText = optText;
+        btn.style.cssText = "padding:8px; border:1px solid #ddd; border-radius:8px; background:#fff; text-align:right; cursor:pointer; font-size:0.9rem;";
+        btn.onclick = () => checkQuizAnswer(idx, btn);
+        optEl.appendChild(btn);
+    });
+}
+
+function checkQuizAnswer(selectedIdx, btnEl) {
+    const q = dialectQuizzes[currentQuizIndex];
+    const fbEl = document.getElementById("quizFeedback");
+    const allBtns = document.getElementById("quizOptions").querySelectorAll("button");
+
+    allBtns.forEach(b => b.disabled = true);
+
+    if (selectedIdx === q.answer) {
+        btnEl.style.background = "#d4edda";
+        btnEl.style.borderColor = "#28a745";
+        fbEl.style.color = "#28a745";
+        fbEl.innerText = "إجابة صحيحة! أحسنت 🎉 (+10 نقاط)";
+        userQuizScore += 10;
+        localStorage.setItem("lahjati_quiz_score", userQuizScore);
+        document.getElementById("quizScore").innerText = "نقاطك: " + userQuizScore;
+    } else {
+        btnEl.style.background = "#f8d7da";
+        btnEl.style.borderColor = "#dc3545";
+        allBtns[q.answer].style.background = "#d4edda";
+        fbEl.style.color = "#dc3545";
+        fbEl.innerText = "إجابة خاطئة! الإجابة الصحيحة موضحة بالأخضر.";
+    }
+}
+
+window.addEventListener("DOMContentLoaded", initQuiz);
+
 </script>
 <!-- نهاية نظام Pi DataLab المتكامل -->
 </body>
