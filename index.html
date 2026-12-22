@@ -458,5 +458,101 @@ s.onload = async function() {
 };
 document.head.appendChild(s);
 </script>
+<!-- بداية إضافة Pi DataLab لتدريب الذكاء الاصطناعي وتصحيح اللهجات -->
+<div class="modal-bg" id="datalabModal">
+    <div class="modal-box" style="text-align: right;">
+        <h3 style="color:var(--pi-purple);margin:0 0 6px;text-align:center;">🧠 مساهمة Pi DataLab</h3>
+        <p style="font-size:0.78rem;color:#64748b;margin:0 0 10px;text-align:center;">صحح الترجمة لتدريب الذكاء الاصطناعي على لهجتك</p>
+        <div style="font-size:0.75rem;color:#475569;margin-bottom:4px;">النص الأصلي:</div>
+        <div id="dlOriginalText" style="background:#f1f5f9;padding:8px;border-radius:8px;font-size:0.85rem;margin-bottom:8px;word-wrap:break-word;"></div>
+        <div style="font-size:0.75rem;color:#475569;margin-bottom:4px;">الترجمة الحالية:</div>
+        <div id="dlCurrentTrans" style="background:#efeaf7;color:var(--pi-purple);padding:8px;border-radius:8px;font-size:0.85rem;margin-bottom:8px;word-wrap:break-word;"></div>
+        <div style="font-size:0.75rem;color:#475569;margin-bottom:4px;">اكتب الترجمة الأدق بلهجتك:</div>
+        <textarea id="dlImprovedText" placeholder="اكتب الصياغة الصحيحة هنا..." style="height:65px;margin-bottom:10px;"></textarea>
+        <div class="btn-row">
+            <button class="btn-primary" onclick="submitDataLabCorrection()">إرسال للتدريب</button>
+            <button class="btn-gold" onclick="document.getElementById('datalabModal').style.display='none'">إلغاء</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let dlActiveData = {};
+const chatObserver = new MutationObserver(() => {
+    document.querySelectorAll("#chatBox .msg").forEach(msgEl => {
+        const tools = msgEl.querySelector(".msg-tools");
+        if (tools && !tools.querySelector(".dl-btn")) {
+            const divs = msgEl.querySelectorAll(":scope > div");
+            const origText = divs[1] ? divs[1].textContent.trim() : "";
+            const transEl = msgEl.querySelector(".msg-trans");
+            const transText = transEl ? transEl.textContent.trim() : "";
+            if (origText && transText) {
+                const btn = document.createElement("button");
+                btn.className = "mini-btn dl-btn";
+                btn.type = "button";
+                btn.title = "اقترح ترجمة أدق (Pi DataLab)";
+                btn.textContent = "✏️";
+                btn.onclick = function() {
+                    dlActiveData = {
+                        original: origText,
+                        machineTrans: transText,
+                        srcLang: document.getElementById("sourceLang").value,
+                        tgtLang: document.getElementById("targetLang").value
+                    };
+                    document.getElementById("dlOriginalText").textContent = origText;
+                    document.getElementById("dlCurrentTrans").textContent = transText;
+                    document.getElementById("dlImprovedText").value = "";
+                    document.getElementById("datalabModal").style.display = "flex";
+                };
+                tools.appendChild(btn);
+            }
+        }
+    });
+});
+
+const targetChatBox = document.getElementById("chatBox");
+if (targetChatBox) {
+    chatObserver.observe(targetChatBox, { childList: true });
+}
+
+let dlSending = false;
+async function submitDataLabCorrection() {
+    if (dlSending) return;
+    const improved = cleanStr(document.getElementById("dlImprovedText").value);
+    if (!improved) { 
+        alert("يرجى كتابة الترجمة الصحيحة أولاً."); 
+        return; 
+    }
+    const submitBtn = document.querySelector("#datalabModal .btn-primary");
+    dlSending = true;
+    if (submitBtn) submitBtn.textContent = "جاري الحفظ...";
+    
+    try {
+        const res = await fetch(DB_URL + "datalab_contributions.json", {
+            method: "POST",
+            body: JSON.stringify({
+                pioneer: currentPioneer,
+                original: dlActiveData.original,
+                machine_translation: dlActiveData.machineTrans,
+                human_correction: improved,
+                source_lang: dlActiveData.srcLang,
+                target_lang: dlActiveData.tgtLang,
+                verified_votes: 1,
+                timestamp: Date.now()
+            })
+        });
+        if (!res.ok) throw new Error("Network response was not ok");
+        document.getElementById("datalabModal").style.display = "none";
+        alert("شكراً لمساهمتك! تم حفظ تصحيحك في قاعدة بيانات Pi DataLab بنجاح.");
+    } catch (e) {
+        alert("تعذر الاتصال بقاعدة البيانات حالياً، حاول مرة أخرى.");
+    } finally {
+        dlSending = false;
+        if (submitBtn) submitBtn.textContent = "إرسال للتدريب";
+    }
+}
+</script>
+<!-- نهاية إضافة Pi DataLab -->
 </body>
 </html>
+
