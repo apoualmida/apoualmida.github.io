@@ -487,6 +487,13 @@ document.head.appendChild(s);
 </div>
 
 <script>
+// دالة فحص ومنع الروابط للالتزام بسياسات Pi Network
+function containsExternalLink(str) {
+    if (!str) return false;
+    const urlPattern = /(https?:\/\/[^\s]+)|(www\.[^\s]+)|([a-zA-Z0-9-]+\.(com|net|org|io|me|xyz|pi|co|info|biz|tv|app|dev|site|online|store|tech))/gi;
+    return urlPattern.test(str);
+}
+
 (function initDataLabTab() {
     const nav = document.querySelector(".bottom-nav");
     const shell = document.querySelector(".app-shell");
@@ -508,7 +515,6 @@ document.head.appendChild(s);
         shell.insertBefore(tabDiv, nav);
     }
 })();
-
 let verifiedDict = {};
 async function syncVerifiedDictionary() {
     try {
@@ -518,7 +524,7 @@ async function syncVerifiedDictionary() {
         const freshDict = {};
         Object.values(data).forEach(item => {
             const upVotes = item.upvotes ? Object.keys(item.upvotes).length : 0;
-            if (upVotes >= 3 && item.original && item.human_correction) {
+            if (upVotes >= 3 && item.original && item.human_correction && !containsExternalLink(item.human_correction)) {
                 const key = item.original.trim().toLowerCase() + "_" + (item.target_lang || "en");
                 freshDict[key] = item.human_correction;
             }
@@ -532,6 +538,10 @@ setInterval(syncVerifiedDictionary, 15000);
 if (typeof translateNow === "function") {
     const originalTranslateNow = translateNow;
     translateNow = async function(text, customTarget) {
+        if (containsExternalLink(text)) {
+            alert("⚠️ عذراً، سياسات التطبيق تمنع إدخال أو ترجمة الروابط الخارجية.");
+            return "";
+        }
         const tgt = customTarget || document.getElementById("targetLang").value;
         const lookupKey = (text || "").trim().toLowerCase() + "_" + tgt;
         if (verifiedDict[lookupKey]) {
@@ -575,12 +585,15 @@ const chatObserver = new MutationObserver(() => {
 
 const targetChatBox = document.getElementById("chatBox");
 if (targetChatBox) chatObserver.observe(targetChatBox, { childList: true });
-
 let dlSending = false;
 async function submitDataLabCorrection() {
     if (dlSending) return;
     const improved = cleanStr(document.getElementById("dlImprovedText").value);
     if (!improved) { alert("يرجى كتابة الترجمة الصحيحة أولاً."); return; }
+    if (containsExternalLink(improved)) {
+        alert("⚠️ عذراً، يمنع إضافة أي روابط داخل المساهمات وفق تشريعات شبكة باي.");
+        return;
+    }
     const submitBtn = document.querySelector("#datalabModal .btn-primary");
     dlSending = true;
     if (submitBtn) submitBtn.textContent = "جاري الحفظ...";
@@ -642,6 +655,7 @@ async function renderDataLabList() {
         }
 
         const filteredEntries = Object.entries(data).reverse().filter(([id, item]) => {
+            if (containsExternalLink(item.original) || containsExternalLink(item.human_correction)) return false;
             if (filterVal === "all") return true;
             return item.source_lang === filterVal || item.target_lang === filterVal;
         });
@@ -667,7 +681,6 @@ async function renderDataLabList() {
         list.innerHTML = '<div class="status">حدث خطأ في تحميل البيانات.</div>';
     }
 }
-
 async function voteDataLab(id, type, btnEl) {
     const voterKey = currentPioneer.replace(/[^a-zA-Z0-9]/g, "");
     const folder = type === "up" ? "upvotes" : "downvotes";
@@ -695,7 +708,8 @@ async function voteDataLab(id, type, btnEl) {
         }
     }
 }
-    // --- نظام تحدي خمّن الكلمة ---
+
+// --- نظام تحدي خمّن الكلمة ---
 const dialectQuizzes = [
     { word: "شن الجو؟ (ليبي)", options: ["كيف الحال؟", "أين تذهب؟", "كم السعر؟"], answer: 0 },
     { word: "هلبة (ليبي)", options: ["قليل جداً", "كثير جداً", "بسرعة"], answer: 1 },
@@ -763,7 +777,6 @@ function checkQuizAnswer(selectedIdx, btnEl) {
 }
 
 window.addEventListener("DOMContentLoaded", initQuiz);
-
 </script>
 <!-- نهاية نظام Pi DataLab المتكامل -->
 </body>
