@@ -493,6 +493,26 @@ function containsExternalLink(str) {
     const urlPattern = /(https?:\/\/[^\s]+)|(www\.[^\s]+)|([a-zA-Z0-9-]+\.(com|net|org|io|me|xyz|pi|co|info|biz|tv|app|dev|site|online|store|tech))/gi;
     return urlPattern.test(str);
 }
+// اعتراض ومنع الروابط في الدردشة والسوق قبل الإرسال
+document.addEventListener("click", function(e) {
+    if (e.target && e.target.closest("#sendBtn")) {
+        const chatVal = document.getElementById("inputText")?.value || "";
+        if (containsExternalLink(chatVal)) {
+            e.stopImmediatePropagation();
+            e.preventDefault();
+            alert("⚠️ عذراً، سياسات التطبيق تمنع إرسال أو ترجمة الروابط الخارجية.");
+        }
+    }
+    if (e.target && e.target.closest("#addProdBtn")) {
+        const titleVal = document.getElementById("prodTitle")?.value || "";
+        const contactVal = document.getElementById("prodContact")?.value || "";
+        if (containsExternalLink(titleVal) || containsExternalLink(contactVal)) {
+            e.stopImmediatePropagation();
+            e.preventDefault();
+            alert("⚠️ عذراً، يمنع إضافة أي روابط في إعلانات السوق وفق سياسات شبكة باي.");
+        }
+    }
+}, true);
 
 (function initDataLabTab() {
     const nav = document.querySelector(".bottom-nav");
