@@ -795,6 +795,40 @@ function checkQuizAnswer(selectedIdx, btnEl) {
         fbEl.innerText = "إجابة خاطئة! الإجابة الصحيحة موضحة بالأخضر.";
     }
 }
+// --- نظام إعلانات شبكة باي الرسمي (Pi Ad Network) ---
+let piTranslateCounter = 0;
+
+async function showPiInterstitialAd() {
+    try {
+        if (typeof Pi !== "undefined" && Pi.Ads) {
+            const isAdReadyResponse = await Pi.Ads.isAdReady("interstitial");
+            if (isAdReadyResponse.ready) {
+                await Pi.Ads.showAd("interstitial");
+            } else {
+                await Pi.Ads.requestAd("interstitial");
+            }
+        }
+    } catch (err) {
+        console.log("Pi Ads status:", err);
+    }
+}
+
+// تجهيز الإعلان مسبقاً عند فتح التطبيق
+window.addEventListener("load", () => {
+    if (typeof Pi !== "undefined" && Pi.Ads) {
+        Pi.Ads.requestAd("interstitial").catch(() => {});
+    }
+});
+
+// عرض الإعلان تلقائياً بعد كل 4 عمليات ترجمة أو إرسال
+document.addEventListener("click", function(e) {
+    if (e.target && (e.target.closest("#sendBtn") || e.target.closest(".btn-primary"))) {
+        piTranslateCounter++;
+        if (piTranslateCounter % 4 === 0) {
+            showPiInterstitialAd();
+        }
+    }
+});
 
 window.addEventListener("DOMContentLoaded", initQuiz);
 </script>
